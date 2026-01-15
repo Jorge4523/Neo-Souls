@@ -1,0 +1,3020 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Neo Souls: Reforged v7 (Natural Motion)</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #00ff9d;
+            --stamina: #00d4ff;
+            --enemy: #ff0055;
+            --charge: #ffd700;
+            --bg: #050505;
+        }
+
+        body {
+            margin: 0;
+            background: #050505;
+            background-image:
+                radial-gradient(circle at 50% 50%, rgba(0, 255, 157, 0.05) 0%, transparent 70%),
+                linear-gradient(rgba(10, 10, 15, 1) 0%, rgba(5, 5, 8, 1) 100%);
+            color: #fff;
+            font-family: 'Segoe UI', sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        #arcade-cabinet {
+            position: relative;
+            padding: 40px 60px 80px 60px;
+            background: #111;
+            background-image:
+                linear-gradient(90deg, #1a1a1a 0%, #111 10%, #111 90%, #1a1a1a 100%),
+                repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.02) 0px, rgba(255, 255, 255, 0.02) 2px, transparent 2px, transparent 4px);
+            border-radius: 20px 20px 10px 10px;
+            box-shadow:
+                0 0 100px rgba(0, 0, 0, 0.9),
+                inset 0 0 40px rgba(0, 0, 0, 0.8),
+                0 20px 50px rgba(0, 0, 0, 0.5);
+            border: 4px solid #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #arcade-marquee {
+            width: 840px;
+            height: 100px;
+            background: #000;
+            margin-bottom: 20px;
+            border: 4px solid #222;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.2);
+        }
+
+        #arcade-marquee::before {
+            content: "NEO SOULS: REFORGED";
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            color: #fff;
+            text-shadow:
+                0 0 10px #00d4ff,
+                0 0 20px #00d4ff,
+                0 0 40px #00d4ff;
+            z-index: 2;
+            animation: marquee-flicker 40s infinite linear;
+        }
+
+        @keyframes marquee-flicker {
+
+            0%,
+            18%,
+            22%,
+            25%,
+            53%,
+            57%,
+            100% {
+                opacity: 1;
+                text-shadow: 0 0 10px #00d4ff, 0 0 20px #00d4ff, 0 0 40px #00d4ff;
+            }
+
+            20%,
+            24%,
+            55% {
+                opacity: 0.7;
+                text-shadow: none;
+            }
+        }
+
+        #arcade-marquee::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(transparent 50%, rgba(0, 0, 0, 0.3) 50%);
+            background-size: 100% 4px;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        #monitor-frame {
+            position: relative;
+            padding: 35px;
+            background: #080808;
+            border-radius: 40px;
+            box-shadow:
+                inset 0 0 80px #000,
+                0 0 30px rgba(0, 255, 157, 0.15),
+                0 10px 0 #000;
+            border: 10px solid #1a1a1a;
+            transform: perspective(1200px) rotateX(2.55deg);
+        }
+
+        #game-container {
+            position: relative;
+            width: 800px;
+            height: 600px;
+            background: #000;
+            overflow: hidden;
+            border-radius: 10px;
+            box-shadow: 0 0 200px rgba(0, 255, 157, 0.05);
+        }
+
+        #monitor-bezel {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            box-shadow:
+                inset 0 0 100px rgba(0, 0, 0, 0.9),
+                inset 0 0 40px rgba(0, 0, 0, 0.8);
+            border-radius: 10px;
+        }
+
+        #monitor-glass {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1001;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.03) 100%);
+            opacity: 0.6;
+        }
+
+        #cabinet-side-l,
+        #cabinet-side-r {
+            position: absolute;
+            top: 120px;
+            bottom: 0;
+            width: 40px;
+            background: #151515;
+            border: 2px solid #000;
+        }
+
+        #cabinet-side-l {
+            left: -44px;
+            border-radius: 10px 0 0 10px;
+            border-right: none;
+        }
+
+        #cabinet-side-r {
+            right: -44px;
+            border-radius: 0 10px 10px 0;
+            border-left: none;
+        }
+
+        .side-art {
+            position: absolute;
+            top: 20px;
+            left: 10px;
+            right: 10px;
+            bottom: 20px;
+            border: 1px solid rgba(0, 255, 157, 0.1);
+            background: repeating-linear-gradient(90deg, transparent 0, transparent 2px, rgba(0, 255, 157, 0.02) 2px, rgba(0, 255, 157, 0.02) 4px);
+        }
+
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* --- UI LAYER --- */
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .player-stats {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            width: 280px;
+        }
+
+        .bar-wrap {
+            margin-bottom: 8px;
+            position: relative;
+        }
+
+        .bar-bg {
+            width: 100%;
+            height: 16px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid #444;
+            transform: skewX(-20deg);
+        }
+
+        .bar-fill {
+            height: 100%;
+            width: 100%;
+            transition: width 0.1s;
+        }
+
+        .hp-fill {
+            background: linear-gradient(90deg, #ff3333, #ff0000);
+            box-shadow: 0 0 10px #ff0000;
+        }
+
+        .st-fill {
+            background: linear-gradient(90deg, #0088ff, #00d4ff);
+        }
+
+        .stat-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            position: absolute;
+            top: -18px;
+            left: 0;
+            color: #fff;
+            text-shadow: 1px 1px 0 #000;
+        }
+
+        /* Segmented Health Bar */
+        .hp-segment {
+            width: 52px;
+            height: 16px;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid #444;
+            transform: skewX(-20deg);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hp-segment.active {
+            background: linear-gradient(90deg, #ff3333, #ff0000);
+            border-color: #ff0000;
+            box-shadow: 0 0 10px #ff0000;
+        }
+
+        /* UI Curación y Ulti */
+        .heal-display {
+            position: absolute;
+            top: 90px;
+            left: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .heal-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .heal-icon {
+            width: 24px;
+            height: 24px;
+            background: #00ff9d;
+            border-radius: 4px;
+            text-align: center;
+            line-height: 24px;
+            color: #000;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .heal-count {
+            font-family: 'Orbitron';
+            font-size: 1.4rem;
+            color: #00ff9d;
+        }
+
+        .ulti-ready {
+            color: #ffd700;
+            text-shadow: 0 0 10px #ffd700;
+            animation: pulseText 1s infinite;
+        }
+
+        @keyframes pulseText {
+            0% {
+                opacity: 0.7;
+            }
+
+            50% {
+                opacity: 1;
+            }
+
+            100% {
+                opacity: 0.7;
+            }
+        }
+
+        .charge-wrap {
+            width: 160px;
+            height: 8px;
+            background: #222;
+            border: 1px solid #555;
+            margin-left: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .charge-fill {
+            width: 0%;
+            height: 100%;
+            background: var(--charge);
+            transition: width 0.1s;
+        }
+
+        .charge-label {
+            font-size: 0.6rem;
+            color: var(--charge);
+            margin-left: 5px;
+            font-family: 'Orbitron';
+            letter-spacing: 1px;
+            margin-bottom: 2px;
+        }
+
+        /* Boss Bar */
+        .boss-stats {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            opacity: 0;
+            transition: opacity 1s;
+        }
+
+        .boss-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            color: #ff0055;
+            text-shadow: 0 0 10px #ff0055;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            text-align: center;
+            letter-spacing: 3px;
+        }
+
+        .boss-bar-bg {
+            width: 100%;
+            height: 22px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 2px solid #555;
+        }
+
+        .boss-bar-fill {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #800020, #ff0055);
+            transition: width 0.2s;
+        }
+
+        .pause-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            pointer-events: auto;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #555;
+            color: #fff;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            transition: 0.2s;
+            font-family: 'Orbitron';
+        }
+
+        .pause-btn:hover {
+            background: #fff;
+            color: #000;
+            border-color: #fff;
+        }
+
+        .dmg-num {
+            position: absolute;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #fff;
+            text-shadow: 0 0 5px #000;
+            pointer-events: none;
+            animation: floatUp 0.8s forwards;
+        }
+
+        .phase-text {
+            position: absolute;
+            top: 30%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            color: #ff4400;
+            text-shadow: 0 0 20px #ff0000;
+            pointer-events: none;
+            animation: phaseIn 2s forwards;
+            opacity: 0;
+            z-index: 50;
+        }
+
+        @keyframes phaseIn {
+            0% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(0.5);
+            }
+
+            20% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1.2);
+            }
+
+            80% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(1);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1.5);
+            }
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(-40px) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* --- PANTALLAS --- */
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(8, 8, 12, 0.65);
+            /* Darker glass */
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(8px);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* CRT Scanline Overlay */
+        .screen::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 2;
+            background-size: 100% 2px, 3px 100%;
+            pointer-events: none;
+        }
+
+        /* Glitch Title Main */
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            color: #fff;
+            position: relative;
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            animation: glitch-skew 1s infinite linear alternate-reverse;
+        }
+
+        /* Glitch Shadows */
+        h1::before {
+            content: attr(data-text);
+            position: absolute;
+            left: 2px;
+            text-shadow: -1px 0 #ff00c1;
+            top: 0;
+            color: white;
+            background: transparent;
+            overflow: hidden;
+            clip: rect(0, 900px, 0, 0);
+            animation: glitch-anim 2s infinite linear alternate-reverse;
+        }
+
+        h1::after {
+            content: attr(data-text);
+            position: absolute;
+            left: -2px;
+            text-shadow: -1px 0 #00fff9;
+            top: 0;
+            color: white;
+            background: transparent;
+            overflow: hidden;
+            clip: rect(0, 900px, 0, 0);
+            animation: glitch-anim-2 3s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% {
+                clip: rect(20px, 9999px, 15px, 0);
+            }
+
+            20% {
+                clip: rect(55px, 9999px, 80px, 0);
+            }
+
+            40% {
+                clip: rect(10px, 9999px, 95px, 0);
+            }
+
+            60% {
+                clip: rect(85px, 9999px, 60px, 0);
+            }
+
+            80% {
+                clip: rect(35px, 9999px, 40px, 0);
+            }
+
+            100% {
+                clip: rect(65px, 9999px, 20px, 0);
+            }
+        }
+
+        @keyframes glitch-anim-2 {
+            0% {
+                clip: rect(65px, 9999px, 100px, 0);
+            }
+
+            20% {
+                clip: rect(15px, 9999px, 5px, 0);
+            }
+
+            40% {
+                clip: rect(95px, 9999px, 60px, 0);
+            }
+
+            60% {
+                clip: rect(10px, 9999px, 20px, 0);
+            }
+
+            80% {
+                clip: rect(50px, 9999px, 85px, 0);
+            }
+
+            100% {
+                clip: rect(25px, 9999px, 45px, 0);
+            }
+        }
+
+        @keyframes glitch-skew {
+            0% {
+                transform: skew(1deg);
+            }
+
+            10% {
+                transform: skew(-1deg);
+            }
+
+            20% {
+                transform: skew(0.5deg);
+            }
+
+            30% {
+                transform: skew(-0.5deg);
+            }
+
+            40% {
+                transform: skew(1deg);
+            }
+
+            50% {
+                transform: skew(-0.5deg);
+            }
+
+            60% {
+                transform: skew(0);
+            }
+
+            70% {
+                transform: skew(0.5deg);
+            }
+
+            80% {
+                transform: skew(-1deg);
+            }
+
+            90% {
+                transform: skew(0.5deg);
+            }
+
+            100% {
+                transform: skew(0);
+            }
+        }
+
+        @keyframes breathe {
+
+            0%,
+            100% {
+                transform: scale(1);
+                text-shadow: 0 0 15px rgba(0, 212, 255, 0.6);
+            }
+
+            50% {
+                transform: scale(1.02);
+                text-shadow: 0 0 25px rgba(0, 212, 255, 1);
+            }
+        }
+
+        .level-grid {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .lvl-btn {
+            background: rgba(20, 20, 30, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #888;
+            padding: 20px;
+            width: 160px;
+            height: 200px;
+            cursor: not-allowed;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border-radius: 8px;
+            position: relative;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Card Header Gradient */
+        .lvl-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            opacity: 0.5;
+        }
+
+        .lvl-btn.unlocked {
+            border-color: rgba(255, 255, 255, 0.2);
+            color: #ddd;
+            cursor: pointer;
+            background: rgba(30, 35, 45, 0.8);
+        }
+
+        .lvl-btn.unlocked:hover {
+            border-color: var(--accent);
+            color: #fff;
+            background: rgba(40, 45, 60, 0.95);
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(0, 212, 255, 0.2);
+        }
+
+        .lvl-btn.unlocked:active {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 10px rgba(0, 212, 255, 0.2);
+        }
+
+        .lvl-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+
+        .boss-desc {
+            font-size: 0.7rem;
+            color: #888;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        /* --- UPGRADES UI --- */
+        .upgrade-row {
+            display: grid;
+            grid-template-columns: 100px 1fr 100px;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 15px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 8px;
+            transition: all 0.2s;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .upgrade-row:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 215, 0, 0.3);
+        }
+
+        .upgrade-name {
+            font-family: 'Orbitron';
+            font-size: 0.8rem;
+            color: #ccc;
+            text-transform: uppercase;
+            text-align: left;
+        }
+
+        .upgrade-bar-bg {
+            height: 8px;
+            background: #222;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .upgrade-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ffd700, #ff8800);
+            width: 0%;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .upgrade-btn {
+            background: rgba(255, 215, 0, 0.1) !important;
+            border: 1px solid #ffd700 !important;
+            color: #ffd700 !important;
+            padding: 5px !important;
+            font-family: 'Orbitron' !important;
+            font-size: 0.7rem !important;
+            cursor: pointer;
+            border-radius: 3px !important;
+            width: 90px !important;
+            margin: 0 !important;
+        }
+
+        .upgrade-btn:hover:not(:disabled) {
+            background: #ffd700 !important;
+            color: #000 !important;
+            box-shadow: 0 0 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .upgrade-btn:disabled {
+            border-color: #444 !important;
+            color: #444 !important;
+            cursor: not-allowed;
+            background: transparent !important;
+        }
+
+        .soul-popup {
+            position: absolute;
+            color: #ffd700;
+            font-family: 'Orbitron';
+            font-weight: bold;
+            pointer-events: none;
+            z-index: 1000;
+            text-shadow: 0 0 10px #000;
+            animation: floatUp 1.2s forwards;
+            font-size: 1.2rem;
+        }
+
+        button {
+            background: transparent;
+            color: #fff;
+            border: 1px solid #666;
+            padding: 10px 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin: 5px;
+            text-transform: uppercase;
+            transition: 0.2s;
+            font-family: 'Orbitron', sans-serif;
+            width: 250px;
+        }
+
+        button:hover {
+            border-color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-main {
+            border-color: var(--accent);
+            color: var(--accent);
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .btn-main:hover {
+            background: var(--accent);
+            color: #000;
+        }
+
+        .key-bind-row {
+            display: flex;
+            justify-content: space-between;
+            width: 400px;
+            margin: 10px 0;
+            align-items: center;
+        }
+
+        .key-btn {
+            width: 150px;
+            padding: 5px;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .key-btn.listening {
+            background: var(--accent);
+            color: #000;
+            border-color: var(--accent);
+            animation: pulse 0.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        @keyframes uiShake {
+            0% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-10px);
+            }
+
+            50% {
+                transform: translateX(10px);
+            }
+
+            75% {
+                transform: translateX(-10px);
+            }
+
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        .shake-element {
+            animation: uiShake 0.4s ease-out;
+        }
+
+        /* INTRO ANIMATION (POLISHED) */
+        #boss-intro {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 200;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 1;
+            transition: opacity 0.8s ease-out;
+            pointer-events: none;
+            backdrop-filter: blur(4px);
+        }
+
+        .intro-title {
+            font-size: 6rem;
+            color: #fff;
+            text-shadow: 0 0 50px var(--enemy);
+            animation: introSlam 3s cubic-bezier(0.1, 0.8, 0.1, 1.0) forwards;
+            margin: 0;
+            padding: 0;
+            line-height: 1;
+            transform-origin: center;
+            letter-spacing: 5px;
+        }
+
+        .intro-line {
+            width: 0%;
+            height: 2px;
+            background: #fff;
+            margin: 25px 0;
+            box-shadow: 0 0 15px #fff;
+            animation: lineExpand 1.5s cubic-bezier(0.2, 1, 0.3, 1) 0.5s forwards;
+        }
+
+        .intro-sub {
+            font-size: 1.2rem;
+            color: #aaa;
+            letter-spacing: 20px;
+            opacity: 0;
+            animation: subFade 2s ease-out 1s forwards;
+            text-transform: uppercase;
+        }
+
+        @keyframes introSlam {
+            0% {
+                transform: scale(3);
+                opacity: 0;
+                letter-spacing: 50px;
+                filter: blur(20px);
+            }
+
+            15% {
+                transform: scale(1);
+                opacity: 1;
+                letter-spacing: 5px;
+                filter: blur(0px);
+            }
+
+            100% {
+                transform: scale(1.05);
+                opacity: 1;
+                letter-spacing: 5px;
+            }
+        }
+
+        @keyframes lineExpand {
+            0% {
+                width: 0%;
+                opacity: 0;
+            }
+
+            100% {
+                width: 50%;
+                opacity: 1;
+            }
+        }
+
+        @keyframes subFade {
+            0% {
+                opacity: 0;
+                transform: translateY(20px);
+                letter-spacing: 20px;
+            }
+
+            100% {
+                opacity: 1;
+
+                /* Settings Grid Layout - Ultra Compact */
+                #binds-container {
+                    display: grid;
+                    grid-template-columns: 1fr 1fr;
+                    column-gap: 10px;
+                    row-gap: 5px;
+                    width: 100%;
+                    max-width: 500px;
+                    max-height: none;
+                    /* Remove scroll */
+                    overflow: visible;
+                    margin-bottom: 10px;
+                    padding: 8px;
+                    background: rgba(0, 0, 0, 0.5);
+                    border-radius: 6px;
+                    border: 1px solid rgba(0, 212, 255, 0.2);
+                }
+
+                /* Scrollbar */
+                #binds-container::-webkit-scrollbar {
+                    width: 4px;
+                }
+
+                #binds-container::-webkit-scrollbar-thumb {
+                    background: #00d4ff;
+                    border-radius: 2px;
+                }
+
+                .key-bind-row {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                    background: rgba(0, 0, 0, 0.3);
+                    border: 1px solid rgba(255, 255, 255, 0.08);
+                    padding: 4px 8px;
+                    border-radius: 3px;
+                    transition: background 0.2s;
+                }
+
+                .key-bind-row:hover {
+                    background: rgba(0, 212, 255, 0.1);
+                }
+
+                .key-bind-row span {
+                    font-family: 'Orbitron';
+                    font-size: 0.65rem;
+                    color: #bbb;
+                    letter-spacing: 0.3px;
+                }
+
+                .key-btn {
+                    background: rgba(0, 212, 255, 0.1);
+                    border: 1px solid #00d4ff;
+                    color: #00d4ff;
+                    padding: 1px 5px;
+                    font-family: 'Orbitron';
+                    font-size: 0.55rem;
+                    cursor: pointer;
+                    min-width: 35px;
+                    text-align: center;
+                    transition: all 0.2s;
+                }
+
+                .key-btn:hover {
+                    background: #00d4ff;
+                    color: #000;
+                    box-shadow: 0 0 10px #00d4ff;
+                }
+
+                .key-btn.listening {
+                    border-color: #ffd700;
+                    color: #ffd700;
+                    background: rgba(255, 215, 0, 0.1);
+                    box-shadow: 0 0 10px #ffd700;
+                }
+    </style>
+</head>
+
+<body>
+
+    <div id="arcade-cabinet">
+        <div id="cabinet-side-l">
+            <div class="side-art"></div>
+        </div>
+        <div id="cabinet-side-r">
+            <div class="side-art"></div>
+        </div>
+        <div id="arcade-marquee"></div>
+
+        <div id="monitor-frame">
+            <div id="game-container">
+                <div id="monitor-bezel"></div>
+                <div id="monitor-glass"></div>
+
+                <canvas id="canvas" width="800" height="600"></canvas>
+
+                <div id="ui-layer">
+                    <div class="player-stats" id="hud-player" style="display:none;">
+                        <div class="bar-wrap">
+                            <span class="stat-label">SALUD (5 VIDAS)</span>
+                            <div id="hp-segments" style="display: flex; gap: 4px; margin-top: 5px;">
+                                <div class="hp-segment"></div>
+                                <div class="hp-segment"></div>
+                                <div class="hp-segment"></div>
+                                <div class="hp-segment"></div>
+                                <div class="hp-segment"></div>
+                            </div>
+                        </div>
+                        <div class="bar-wrap">
+                            <span class="stat-label"
+                                style="top:auto; bottom:-18px; font-size:0.7rem; color:#00d4ff;">ENERGÍA</span>
+                            <div class="bar-bg" style="height: 10px;">
+                                <div id="st-bar" class="bar-fill st-fill"></div>
+                            </div>
+                        </div>
+
+                        <div class="heal-display">
+                            <div class="heal-row">
+                                <div class="heal-icon">+</div>
+                                <div id="heal-count" class="heal-count">x0</div>
+                                <span style="font-size: 0.7rem; color: #888;">[<span id="heal-key-disp">C</span>]</span>
+                            </div>
+                            <div class="heal-row" id="ulti-ui" style="opacity: 0.5;">
+                                <div class="heal-icon" style="background:#ffd700; color:#000;">★</div>
+                                <div style="font-size: 0.8rem; font-family:'Orbitron'">ULTI [<span
+                                        id="ulti-key-disp">X</span>]
+                                </div>
+                                <div style="font-size: 0.6rem; color: #888;">(REQ: 10 CURAS)</div>
+                            </div>
+
+                            <div style="margin-top: 5px;">
+                                <div class="charge-label">EXP:</div>
+                                <div class="charge-wrap">
+                                    <div id="heal-charge-bar" class="charge-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="boss-stats" id="hud-boss">
+                        <div class="boss-name" id="boss-name-txt">BOSS NAME</div>
+                        <div class="boss-bar-bg">
+                            <div id="boss-bar" class="boss-bar-fill"></div>
+                        </div>
+                        <div id="emperor-timer"
+                            style="display: none; text-align: center; margin-top: 5px; font-family: 'Orbitron'; font-size: 1.2rem; color: #ffd700; text-shadow: 0 0 10px #ffd700;">
+                            TIME: <span id="emperor-timer-value">60</span>s
+                        </div>
+                    </div>
+
+                    <div id="damage-layer"></div>
+                    <div id="phase-msg-container"></div>
+                    <div class="pause-btn" onclick="Game.togglePause()">II</div>
+                </div>
+
+                <div id="start-screen" class="screen">
+                    <h1 data-text="BOSS RUSH">BOSS RUSH</h1>
+                    <div class="level-grid">
+                        <div class="lvl-btn unlocked" onclick="Game.init(1)">
+                            <div class="lvl-icon" style="color:#ff0055">I</div>
+                            <div style="font-weight:bold; color:#ff0055">GUARDIAN</div>
+                            <div class="boss-desc">Fácil</div>
+                        </div>
+                        <div id="btn-lvl-2" class="lvl-btn" onclick="Game.init(2)">
+                            <div class="lvl-icon" style="color:#bd00ff">II</div>
+                            <div style="font-weight:bold; color:#bd00ff">SENTINEL</div>
+                            <div class="boss-desc">Intermedio</div>
+                        </div>
+                        <div id="btn-lvl-3" class="lvl-btn" onclick="Game.init(3)">
+                            <div class="lvl-icon" style="color:#ffd700">III</div>
+                            <div style="font-weight:bold; color:#ffd700">EMPEROR</div>
+                            <div class="boss-desc">Difícil</div>
+                        </div>
+                    </div>
+                    <button onclick="Menus.openUpgrades()"
+                        style="margin-top:10px; border-color: #ffd700; color: #ffd700;">MEJORAS</button>
+                    <button onclick="Menus.openControls()" style="margin-top:10px;">CONTROLES</button>
+                    <button onclick="window.location.href='index.html'" style="margin-top:10px;">SALIR AL HUB</button>
+                    <div id="menu-souls"
+                        style="margin-top: 15px; font-family: 'Orbitron'; color: #ffd700; font-size: 0.9rem; text-shadow: 0 0 5px #ffd700;">
+                        SOULS: 0</div>
+                </div>
+
+                <div id="upgrades-screen" class="screen hidden">
+                    <h1 style="color: #ffd700; text-shadow: 0 0 10px #ffd700;">MEJORAS</h1>
+                    <div id="upgrades-points"
+                        style="font-family: 'Orbitron'; color: #ffd700; margin-bottom: 20px; font-size: 1.2rem;">SOULS:
+                        0
+                    </div>
+
+                    <div id="upgrades-container"
+                        style="display: flex; flex-direction: column; gap: 10px; width: 80%; max-width: 400px; margin: 0 auto;">
+                        <!-- Upgrades will be injected here -->
+                    </div>
+
+                    <button onclick="Menus.closeUpgrades()" style="margin-top: 20px;">VOLVER</button>
+                </div>
+
+                <div id="controls-screen" class="screen hidden">
+                    <h1>CONFIGURACIÓN</h1>
+                    <div id="binds-container"></div>
+                    <button onclick="Game.unlockAllCheat()"
+                        style="margin-top: 10px; font-size: 0.8rem; opacity: 0.6; border-color: #555;">DESBLOQUEAR TODO
+                        (CHEAT)</button>
+                    <button onclick="Menus.closeControls()" style="margin-top: 20px;">VOLVER</button>
+                </div>
+
+                <div id="pause-screen" class="screen hidden">
+                    <h1>PAUSA</h1>
+                    <button class="btn-main" onclick="Game.togglePause()">CONTINUAR</button>
+                    <button onclick="Menus.openControls()">CONTROLES</button>
+                    <button onclick="Game.quit()">SALIR AL MENÚ</button>
+                </div>
+
+                <div id="go-screen" class="screen hidden">
+                    <h1 id="end-title">GAME OVER</h1>
+                    <p id="end-msg" style="color: #ccc; margin-bottom: 30px;"></p>
+                    <button class="btn-main" onclick="Game.init(Game.level)">REINTENTAR</button>
+                    <button onclick="Game.quit()">SELECCIÓN DE NIVEL</button>
+                </div>
+
+                <div id="boss-intro" class="hidden">
+                    <h1 id="intro-name" class="intro-title">BOSS NAME</h1>
+                    <div class="intro-line"></div>
+                    <h2 id="intro-sub" class="intro-sub">DUEL START</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const BINDINGS = { up: 'w', down: 's', left: 'a', right: 'd', attack: 'MouseLeft', dash: 'Shift', heal: 'q', ulti: 'r' };
+        const DISPLAY_NAMES = { up: 'ARRIBA', down: 'ABAJO', left: 'IZQUIERDA', right: 'DERECHA', attack: 'ATACAR', dash: 'DASH', heal: 'CURAR', ulti: 'ULTIMATE' };
+
+        const BOSS_DATA = {
+            1: {
+                name: "THE GUARDIAN", color: "#ff0055", phase2Color: "#ff4400", hp: 1300, speed: 1.5,
+                attackDelay: 90, shootRate: 60, chargeChance: 0.3, extraAttackChance: 0.2
+            },
+            2: {
+                name: "THE SENTINEL", color: "#bd00ff", phase2Color: "#ffffff", hp: 2000, speed: 2.3,
+                attackDelay: 70, shootRate: 30, chargeChance: 0.2, extraAttackChance: 0.4
+            },
+            3: {
+                name: "THE EMPEROR", color: "#ffd700", phase2Color: "#330000", hp: 3200, speed: 1.0,
+                attackDelay: 60, shootRate: 15, chargeChance: 0.2, extraAttackChance: 0.4
+            }
+        };
+
+        const UPGRADES_CONFIG = {
+            speed: { name: "VELOCIDAD", max: 5, baseCost: 100, costStep: 150, desc: "Aumenta la velocidad máxima y aceleración." },
+            damage: { name: "DAÑO", max: 10, baseCost: 150, costStep: 200, desc: "Aumenta el daño de proyectiles y definitiva." },
+            health: { name: "VIDA", max: 5, baseCost: 200, costStep: 300, desc: "Aumenta los corazones iniciales (Máx 10)." },
+            stamina: { name: "STAMINA", max: 5, baseCost: 100, costStep: 100, desc: "Aumenta la regeneración de energía." }
+        };
+
+        // Función de utilidad para suavizar movimientos (Linear Interpolation)
+        function lerp(start, end, amt) {
+            return (1 - amt) * start + amt * end;
+        }
+
+        // Lerp para ángulos que evita el problema de 0 a 360 grados
+        function lerpAngle(a, b, t) {
+            let d = b - a;
+            if (d > Math.PI) d -= 2 * Math.PI;
+            if (d < -Math.PI) d += 2 * Math.PI;
+            return a + d * t;
+        }
+
+        class Particle {
+            constructor(x, y, color, speed, lifeDecay) {
+                this.x = x; this.y = y; this.color = color;
+                const a = Math.random() * Math.PI * 2; const s = Math.random() * speed;
+                this.vx = Math.cos(a) * s; this.vy = Math.sin(a) * s;
+                this.life = 1.0; this.decay = lifeDecay || 0.04; this.size = Math.random() * 4 + 2;
+            }
+            update() { this.x += this.vx; this.y += this.vy; this.life -= this.decay; }
+            draw(ctx) {
+                if (this.life <= 0) return;
+                ctx.globalAlpha = this.life; ctx.fillStyle = this.color;
+                ctx.fillRect(this.x, this.y, this.size, this.size);
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        class Shockwave {
+            constructor(x, y, color, maxR = 350, speed = 6) { this.x = x; this.y = y; this.radius = 10; this.maxRadius = maxR; this.speed = speed; this.active = true; this.color = color; }
+            update() { this.radius += this.speed; if (this.radius > this.maxRadius) this.active = false; }
+            draw(ctx) { if (!this.active) return; ctx.strokeStyle = this.color; ctx.lineWidth = 6; ctx.globalAlpha = 1 - (this.radius / this.maxRadius); ctx.beginPath(); ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
+        }
+
+        class WarningZone {
+            constructor(x, y, r, duration, onTrigger) {
+                this.x = x; this.y = y; this.r = r; this.duration = duration; this.timer = 0; this.onTrigger = onTrigger; this.active = true;
+            }
+            update() {
+                this.timer++;
+                if (this.timer >= this.duration) {
+                    this.onTrigger(this.x, this.y, this.r);
+                    this.active = false;
+                }
+            }
+            draw(ctx) {
+                if (!this.active) return;
+                const progress = this.timer / this.duration;
+                ctx.fillStyle = `rgba(255, 0, 85, ${0.3 * progress})`;
+                ctx.strokeStyle = `rgba(255, 0, 85, 0.8)`;
+                ctx.lineWidth = 2;
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+                ctx.fill(); ctx.stroke();
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.r * progress, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 0, 85, 0.5)`; ctx.fill();
+            }
+        }
+
+        // Wall obstacle class
+        class Wall {
+            constructor(x, y, w, h, duration) {
+                this.x = x; this.y = y; this.w = w; this.h = h;
+                this.duration = duration; this.timer = 0;
+                this.active = true; this.alpha = 1;
+            }
+            update() {
+                this.timer++;
+                if (this.timer > this.duration - 30) {
+                    this.alpha = (this.duration - this.timer) / 30;
+                }
+                if (this.timer >= this.duration) this.active = false;
+            }
+            draw(ctx) {
+                ctx.globalAlpha = this.alpha;
+                ctx.fillStyle = '#444';
+                ctx.fillRect(this.x, this.y, this.w, this.h);
+                ctx.strokeStyle = '#888';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(this.x, this.y, this.w, this.h);
+                ctx.globalAlpha = 1;
+            }
+        }
+
+        class SoulPickup {
+            constructor(x, y) {
+                this.x = x; this.y = y; this.r = 8;
+                this.duration = 300; // 5 seconds
+                this.timer = 0;
+                this.active = true;
+                this.color = '#ffd700';
+            }
+            update() {
+                this.timer++;
+                if (this.timer >= this.duration) this.active = false;
+            }
+            draw(ctx) {
+                if (!this.active) return;
+                // Flicker in last 2 seconds
+                if (this.timer > this.duration - 120 && Math.floor(this.timer / 5) % 2 === 0) return;
+                ctx.save();
+                ctx.shadowBlur = 15; ctx.shadowColor = this.color;
+                ctx.fillStyle = this.color;
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = '#fff';
+                ctx.beginPath(); ctx.arc(this.x - 2, this.y - 2, 2, 0, Math.PI * 2); ctx.fill();
+                ctx.restore();
+            }
+        }
+
+
+
+        const Menus = {
+            rebindKey: null,
+            init() {
+                const savedBinds = localStorage.getItem('neoSoulsBinds');
+                if (savedBinds) Object.assign(BINDINGS, JSON.parse(savedBinds));
+
+                const savedSouls = localStorage.getItem('neoSoulsPoints');
+                if (savedSouls) Game.souls = parseInt(savedSouls);
+
+                const savedUpgrades = localStorage.getItem('neoSoulsUpgrades');
+                if (savedUpgrades) Object.assign(Game.upgrades, JSON.parse(savedUpgrades));
+
+                this.updateKeyDisplays();
+                this.updateMenuSouls();
+            },
+            openUpgrades() {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('upgrades-screen').classList.remove('hidden');
+                this.renderUpgrades();
+            },
+            closeUpgrades() {
+                document.getElementById('upgrades-screen').classList.add('hidden');
+                document.getElementById('start-screen').classList.remove('hidden');
+                this.updateMenuSouls();
+            },
+            updateMenuSouls() {
+                const souls = Game.souls || 0;
+                document.getElementById('menu-souls').innerText = `SOULS: ${souls}`;
+                document.getElementById('upgrades-points').innerText = `SOULS: ${souls}`;
+            },
+            renderUpgrades() {
+                const container = document.getElementById('upgrades-container');
+                container.innerHTML = '';
+
+                for (let key in UPGRADES_CONFIG) {
+                    const cfg = UPGRADES_CONFIG[key];
+                    const level = Game.upgrades[key] || 0;
+                    const cost = cfg.baseCost + (level * cfg.costStep);
+                    const isMax = level >= cfg.max;
+                    const progress = (level / cfg.max) * 100;
+
+                    const row = document.createElement('div');
+                    row.className = 'upgrade-row';
+                    row.innerHTML = `
+                        <div class="upgrade-name">${cfg.name}</div>
+                        <div class="upgrade-bar-bg">
+                            <div class="upgrade-bar-fill" style="width: ${progress}%"></div>
+                        </div>
+                        <button class="upgrade-btn" onclick="Menus.buyUpgrade('${key}')" ${isMax || Game.souls < cost ? 'disabled' : ''}>
+                            ${isMax ? 'MAX' : cost + ' S'}
+                        </button>
+                    `;
+                    container.appendChild(row);
+                }
+            },
+            buyUpgrade(key) {
+                const cfg = UPGRADES_CONFIG[key];
+                const level = Game.upgrades[key] || 0;
+                const cost = cfg.baseCost + (level * cfg.costStep);
+
+                if (Game.souls >= cost && level < cfg.max) {
+                    Game.souls -= cost;
+                    Game.upgrades[key] = level + 1;
+                    localStorage.setItem('neoSoulsPoints', Game.souls);
+                    localStorage.setItem('neoSoulsUpgrades', JSON.stringify(Game.upgrades));
+                    this.updateMenuSouls();
+                    this.renderUpgrades();
+
+                    // Spawn some particles in menu if possible? No, too complex now.
+                }
+            },
+            openControls() {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('pause-screen').classList.add('hidden');
+                document.getElementById('controls-screen').classList.remove('hidden');
+                const container = document.getElementById('binds-container');
+                container.innerHTML = '';
+                for (let action in BINDINGS) {
+                    const row = document.createElement('div'); row.className = 'key-bind-row';
+                    row.innerHTML = `<span>${DISPLAY_NAMES[action]}</span> <button class="key-btn" onclick="Menus.startRebind('${action}', this)">${BINDINGS[action].toUpperCase()}</button>`;
+                    container.appendChild(row);
+                }
+            },
+            startRebind(action, btnElement) {
+                if (this.rebindKey) return;
+                this.rebindKey = action;
+                btnElement.innerText = "...";
+                btnElement.classList.add('listening');
+
+                const keyHandler = (e) => {
+                    e.preventDefault();
+                    BINDINGS[action] = e.key;
+                    this.rebindKey = null;
+                    btnElement.innerText = e.key.toUpperCase();
+                    btnElement.classList.remove('listening');
+                    localStorage.setItem('neoSoulsBinds', JSON.stringify(BINDINGS));
+                    this.updateKeyDisplays();
+                    window.removeEventListener('keydown', keyHandler);
+                    window.removeEventListener('mousedown', mouseHandler);
+                };
+
+                const mouseHandler = (e) => {
+                    e.preventDefault();
+                    let buttonName = '';
+                    if (e.button === 0) buttonName = 'MouseLeft';
+                    else if (e.button === 1) buttonName = 'MouseMiddle';
+                    else if (e.button === 2) buttonName = 'MouseRight';
+
+                    BINDINGS[action] = buttonName;
+                    this.rebindKey = null;
+                    btnElement.innerText = buttonName.toUpperCase();
+                    btnElement.classList.remove('listening');
+                    localStorage.setItem('neoSoulsBinds', JSON.stringify(BINDINGS));
+                    this.updateKeyDisplays();
+                    window.removeEventListener('keydown', keyHandler);
+                    window.removeEventListener('mousedown', mouseHandler);
+                };
+
+                window.addEventListener('keydown', keyHandler);
+                window.addEventListener('mousedown', mouseHandler);
+            },
+            closeControls() {
+                document.getElementById('controls-screen').classList.add('hidden');
+                if (Game.state.paused) document.getElementById('pause-screen').classList.remove('hidden');
+                else document.getElementById('start-screen').classList.remove('hidden');
+            },
+            updateKeyDisplays() {
+                document.getElementById('heal-key-disp').innerText = BINDINGS.heal.toUpperCase();
+                document.getElementById('ulti-key-disp').innerText = BINDINGS.ulti.toUpperCase();
+            }
+        };
+
+        const Game = {
+            canvas: document.getElementById('canvas'),
+            ctx: document.getElementById('canvas').getContext('2d'),
+            W: 800, H: 600,
+
+            player: {
+                x: 400, y: 500, w: 24, h: 24, maxSpeed: 5, vx: 0, vy: 0,
+                accel: 0.8, friction: 0.85,
+                hp: 5, maxHp: 5,
+                stamina: 100, maxSt: 100,
+                heals: 0, healCharge: 0, maxHealCharge: 8,
+                isHealing: false, healTimer: 0,
+                iframes: 0, dashCd: 0, attackCd: 0, state: 'idle',
+                hitAnim: 0, lastDir: { x: 0, y: -1 }, slashAnim: 0,
+                attackBox: { active: false, ulti: false },
+                errorCd: 0
+            },
+            boss: {
+                x: 370, y: 100, w: 60, h: 60, hp: 1000, maxHp: 1000,
+                state: 'idle', timer: 0, angle: 0, vx: 0, vy: 0,
+                color: '#ff0055', shield: false, phase: 1,
+                // Nuevas propiedades para animación
+                scaleX: 1, scaleY: 1, targetScaleX: 1, targetScaleY: 1, hoverOffset: 0,
+                trail: [], innerRotation: 0
+            },
+            projectiles: [], playerProjectiles: [], particles: [], shockwaves: [], warnings: [], walls: [], soulPickups: [],
+
+            input: {}, level: 1, unlocked: 1,
+            souls: 0, upgrades: { speed: 0, damage: 0, health: 0, stamina: 0 }, soulsTimer: 0,
+            state: { running: false, paused: false, over: false, shake: 0 },
+
+            load() {
+                const saved = localStorage.getItem('neoSoulsProgress');
+                if (saved) this.unlocked = parseInt(saved);
+                this.updateMenu();
+                Menus.init();
+                this.state.inMenu = true;
+
+                // Mouse tracking for menu parallax
+                this.mouseX = 0; this.mouseY = 0;
+                window.addEventListener('mousemove', (e) => {
+                    const rect = this.canvas.getBoundingClientRect();
+                    this.mouseX = e.clientX - rect.left;
+                    this.mouseY = e.clientY - rect.top;
+                });
+
+                // Init Matrix Rain
+                this.matrixDrops = [];
+                const columns = Math.floor(this.W / 20);
+                for (let i = 0; i < columns; i++) {
+                    this.matrixDrops[i] = Math.random() * -100;
+                }
+
+                this.menuLoop();
+            },
+
+            menuLoop() {
+                if (!this.state.inMenu) return;
+
+                // 1. Dark Fade Background
+                this.ctx.fillStyle = 'rgba(5, 5, 8, 0.3)'; // Trail effect
+                this.ctx.fillRect(0, 0, this.W, this.H);
+
+                const time = Date.now() * 0.001;
+
+                // 2. Matrix Rain Effect
+                this.ctx.fillStyle = '#00d4ff';
+                this.ctx.font = '15px monospace';
+                for (let i = 0; i < this.matrixDrops.length; i++) {
+                    const text = String.fromCharCode(0x30A0 + Math.random() * 96);
+                    const x = i * 20;
+                    const y = this.matrixDrops[i] * 20;
+
+                    if (Math.random() > 0.975) this.ctx.fillStyle = '#fff'; // Sparkle
+                    else this.ctx.fillStyle = 'rgba(0, 212, 255, 0.35)';
+
+                    this.ctx.fillText(text, x, y);
+
+                    if (y > this.H && Math.random() > 0.975) {
+                        this.matrixDrops[i] = 0;
+                    }
+                    this.matrixDrops[i]++;
+                }
+
+                // 3. 3D Grid with Parallax
+                this.ctx.save();
+                // Parallax offset based on mouse
+                const dx = (this.mouseX - this.W / 2) * 0.05;
+                const dy = (this.mouseY - this.H / 2) * 0.05;
+
+                this.ctx.translate(this.W / 2 + dx, this.H / 2 + dy);
+                this.ctx.strokeStyle = '#0088ff';
+                this.ctx.lineWidth = 1;
+                this.ctx.globalAlpha = 0.15;
+
+                const horizonY = 0; // Centered horizon
+
+                // Perspective Lines
+                this.ctx.beginPath();
+                for (let i = -12; i <= 12; i++) {
+                    const x = i * 80;
+                    this.ctx.moveTo(x, horizonY);
+                    this.ctx.lineTo(x * 10, this.H);
+                }
+                this.ctx.stroke();
+
+                // Horizontal Moving Lines (Floor)
+                this.ctx.beginPath();
+                for (let i = 0; i < 10; i++) {
+                    const prog = (time * 0.2 + i / 10) % 1;
+                    const yPos = horizonY + (this.H / 1.5) * (prog * prog);
+                    const width = 100 + prog * 3000;
+                    this.ctx.moveTo(-width, yPos);
+                    this.ctx.lineTo(width, yPos);
+                }
+                this.ctx.stroke();
+                this.ctx.restore();
+
+                // 4. Floating Particles
+                if (Math.random() < 0.08) {
+                    this.particles.push({
+                        x: Math.random() * this.W, y: this.H + 20,
+                        size: 5 + Math.random() * 15,
+                        speed: 1 + Math.random() * 3,
+                        color: Math.random() > 0.5 ? '#00d4ff' : '#bd00ff',
+                        life: 1, decay: 0.005
+                    });
+                }
+
+                for (let i = this.particles.length - 1; i >= 0; i--) {
+                    let p = this.particles[i];
+                    p.y -= p.speed;
+                    p.life -= p.decay;
+
+                    // Mouse repulsion
+                    const dist = Math.hypot(p.x - this.mouseX, p.y - this.mouseY);
+                    if (dist < 100) {
+                        p.x += (p.x - this.mouseX) * 0.05;
+                    }
+
+                    this.ctx.fillStyle = p.color;
+                    this.ctx.globalAlpha = p.life * 0.6;
+                    this.ctx.beginPath();
+                    this.ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    this.ctx.fill();
+
+                    if (p.life <= 0) this.particles.splice(i, 1);
+                }
+                this.ctx.globalAlpha = 1;
+
+                requestAnimationFrame(() => this.menuLoop());
+            },
+
+            updateMenu() {
+                for (let i = 2; i <= 3; i++) {
+                    const btn = document.getElementById(`btn-lvl-${i}`);
+                    if (i <= this.unlocked) {
+                        btn.classList.add('unlocked');
+                        btn.onclick = () => Game.init(i);
+                    } else {
+                        btn.classList.remove('unlocked');
+                        btn.onclick = null;
+                        btn.innerHTML = `<div class="lvl-icon">🔒</div><div>BLOQUEADO</div>`;
+                    }
+                }
+            },
+
+            init(level) {
+                this.state.inMenu = false; // Stop menu loop
+                this.level = level;
+                const data = BOSS_DATA[level];
+                this.state = { running: false, paused: false, over: false, shake: 0, intro: false }; // Reset state
+                this.soulsTimer = 0;
+
+                // Player Stats from Upgrades
+                const up = this.upgrades || {};
+                this.player.maxHp = 5 + (up.health || 0);
+                this.player.hp = this.player.maxHp;
+                this.player.maxSpeed = 5 + (up.speed || 0) * 0.4;
+                this.player.accel = 0.8 + (up.speed || 0) * 0.1;
+                this.player.damageMultiplier = 1 + (up.damage || 0) * 0.15;
+                this.player.staminaRegen = 0.5 + (up.stamina || 0) * 0.1;
+
+                this.player.stamina = 100; this.player.heals = 3; this.player.healCharge = 0;
+                this.player.isHealing = false; this.player.healTimer = 0;
+                this.player.x = 400; this.player.y = 500;
+                this.player.vx = 0; this.player.vy = 0; this.player.state = 'idle';
+                this.player.iframes = 0; this.player.dashCd = 0; this.player.attackCd = 0;
+                this.player.hitAnim = 0; this.player.lastDir = { x: 0, y: -1 }; this.player.angle = -Math.PI / 2; this.player.slashAnim = 0;
+
+                // Initialize mouse to center of screen
+                this.mouseX = this.W / 2;
+                this.mouseY = this.H / 2;
+
+                this.boss.maxHp = data.hp; this.boss.hp = data.hp; this.boss.color = data.color;
+                this.boss.x = 370; this.boss.y = 100; this.boss.state = 'idle'; this.boss.timer = 0;
+                this.boss.shield = false; this.boss.phase = 1; this.boss.angle = 0;
+                this.boss.scaleX = 1; this.boss.scaleY = 1; this.boss.targetScaleX = 1; this.boss.targetScaleY = 1;
+                this.boss.hoverOffset = 0; this.boss.trail = []; this.boss.innerRotation = 0;
+
+                this.projectiles = []; this.playerProjectiles = []; this.particles = []; this.shockwaves = []; this.warnings = []; this.walls = []; this.soulPickups = [];
+
+
+                document.getElementById('hud-player').style.display = 'block';
+                document.getElementById('hud-boss').style.opacity = '1';
+                document.getElementById('boss-name-txt').innerText = data.name;
+                document.getElementById('boss-name-txt').style.color = data.color;
+                document.getElementById('boss-bar').style.background = `linear-gradient(90deg, #330000, ${data.color})`;
+                document.getElementById('damage-layer').innerHTML = '';
+                document.getElementById('phase-msg-container').innerHTML = '';
+                this.updateUI();
+
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('go-screen').classList.add('hidden');
+                document.getElementById('pause-screen').classList.add('hidden');
+
+                // Hide system cursor during gameplay
+                this.canvas.style.cursor = 'none';
+
+                // INTRO SEQUENCE
+                const intro = document.getElementById('boss-intro');
+                intro.classList.remove('hidden');
+                const title = document.getElementById('intro-name');
+                title.innerText = data.name;
+                title.style.textShadow = `0 0 30px ${data.color}`;
+
+                // Reset Animations
+                const tEl = intro.querySelector('.intro-title');
+                const lEl = intro.querySelector('.intro-line');
+                tEl.style.animation = 'none'; lEl.style.animation = 'none';
+                tEl.offsetHeight; /* Reflow */
+                tEl.style.animation = null; lEl.style.animation = null;
+
+                setTimeout(() => {
+                    intro.style.opacity = '0'; // Smooth fade out
+                    this.state.intro = true; // Loop running but interactions disabled
+                    this.state.running = true;
+                    this.loop();
+                }, 2500);
+
+                setTimeout(() => {
+                    intro.classList.add('hidden');
+                    intro.style.opacity = '1';
+                    this.state.intro = false; // Enable controls
+                }, 3300);
+            },
+
+            quit() {
+                this.state.running = false;
+                document.getElementById('start-screen').classList.remove('hidden');
+                document.getElementById('pause-screen').classList.add('hidden');
+                document.getElementById('go-screen').classList.add('hidden');
+                document.getElementById('hud-player').style.display = 'none';
+                document.getElementById('hud-boss').style.opacity = '0';
+                this.load();
+            },
+
+            togglePause() {
+                if (!this.state.running || this.state.over) return;
+                this.state.paused = !this.state.paused;
+                document.getElementById('pause-screen').classList.toggle('hidden', !this.state.paused);
+                if (!this.state.paused) requestAnimationFrame(() => this.loop());
+            },
+
+            loop() {
+                if (!this.state.running || this.state.paused) return;
+                this.updatePlayer();
+                this.updateBoss();
+                this.updateEntities();
+                this.checkCollisions();
+                this.updateUI();
+                if (this.state.shake > 0) this.state.shake--;
+
+                // Souls gain logic
+                this.soulsTimer++;
+                if (this.soulsTimer >= 600) {
+                    const rx = Math.random() * (this.W - 100) + 50;
+                    const ry = Math.random() * (this.H - 100) + 50;
+                    this.soulPickups.push(new SoulPickup(rx, ry));
+                    this.soulsTimer = 0;
+                }
+
+                this.draw();
+                if (this.state.running) requestAnimationFrame(() => this.loop());
+            },
+
+            updatePlayer() {
+                const p = this.player;
+                if (p.attackCd > 0) p.attackCd--;
+                if (p.dashCd > 0) p.dashCd--;
+                if (p.iframes > 0) p.iframes--;
+                if (p.hitAnim > 0) p.hitAnim--;
+                if (p.errorCd > 0) p.errorCd--;
+                if (p.stamina < p.maxSt) p.stamina += 0.35;
+
+                // CURACIÓN
+                if (this.input[BINDINGS.heal] && p.heals > 0 && p.hp < p.maxHp && !p.isHealing) {
+                    p.isHealing = true; p.healTimer = 0;
+                } else if (this.input[BINDINGS.heal] && !p.isHealing && (p.heals <= 0 || p.hp >= p.maxHp)) {
+                    if (p.errorCd === 0) { this.state.shake = 8; p.errorCd = 30; }
+                }
+
+                if (p.isHealing) {
+                    if (this.input[BINDINGS.left] || this.input[BINDINGS.right] ||
+                        this.input[BINDINGS.up] || this.input[BINDINGS.down] ||
+                        this.input[BINDINGS.dash] || this.input[BINDINGS.attack]) {
+                        p.isHealing = false; p.healTimer = 0;
+                    } else {
+                        p.healTimer++;
+                        if (p.healTimer >= 72) {
+                            p.heals--;
+                            p.hp = Math.min(p.hp + 1, p.maxHp);
+                            this.spawnParticles(p.x + p.w / 2, p.y + p.h / 2, '#00ff9d', 15);
+                            p.isHealing = false; p.healTimer = 0;
+                        }
+                    }
+                    return;
+                }
+
+                // DASH MEJORADO (Más rápido)
+                if (this.input[BINDINGS.dash] && p.dashCd === 0) {
+                    if (p.stamina >= 25) {
+                        p.state = 'dash'; p.dashCd = 45; p.iframes = 18; p.stamina -= 25;
+
+                        // Dash in the direction of movement keys
+                        let dx = 0, dy = 0;
+                        if (this.input[BINDINGS.left]) dx -= 1;
+                        if (this.input[BINDINGS.right]) dx += 1;
+                        if (this.input[BINDINGS.up]) dy -= 1;
+                        if (this.input[BINDINGS.down]) dy += 1;
+
+                        // If no movement key pressed, dash towards mouse
+                        if (dx === 0 && dy === 0) {
+                            const centerX = p.x + p.w / 2;
+                            const centerY = p.y + p.h / 2;
+                            dx = this.mouseX - centerX;
+                            dy = this.mouseY - centerY;
+                        }
+
+                        const len = Math.sqrt(dx * dx + dy * dy) || 1;
+                        p.vx = (dx / len) * 24;
+                        p.vy = (dy / len) * 24;
+                        this.spawnParticles(p.x + p.w / 2, p.y + p.h / 2, '#00d4ff', 8);
+                    } else {
+                        if (p.errorCd === 0) { this.state.shake = 8; p.errorCd = 30; }
+                    }
+                }
+
+                // UPDATE FACING DIR - Now uses mouse position
+                const centerX = p.x + p.w / 2;
+                const centerY = p.y + p.h / 2;
+                const mouseAngle = Math.atan2(this.mouseY - centerY, this.mouseX - centerX);
+
+                if (p.angle === undefined) p.angle = mouseAngle;
+                p.angle = lerpAngle(p.angle, mouseAngle, 0.2); // Smooth rotation towards mouse
+                p.lastDir = { x: Math.cos(p.angle), y: Math.sin(p.angle) };
+
+                // MOVEMENT INPUT - WASD only for movement
+                let dx = 0, dy = 0;
+                if (this.input[BINDINGS.left]) dx -= 1;
+                if (this.input[BINDINGS.right]) dx += 1;
+                if (this.input[BINDINGS.up]) dy -= 1;
+                if (this.input[BINDINGS.down]) dy += 1;
+
+
+
+                if (dx !== 0 || dy !== 0) {
+                    const len = Math.sqrt(dx * dx + dy * dy);
+
+                    // ACCELERATION
+                    p.vx += (dx / len) * p.accel;
+                    p.vy += (dy / len) * p.accel;
+                } else {
+                    // FRICTION
+                    p.vx *= p.friction;
+                    p.vy *= p.friction;
+                }
+
+                // LIMIT SPEED if not dashing
+                if (p.state !== 'dash') {
+                    // Slow down while shooting
+                    let limit = p.maxSpeed;
+                    if (this.input[BINDINGS.attack]) limit = 2.5;
+
+                    const currentSpeed = Math.hypot(p.vx, p.vy);
+                    if (currentSpeed > limit) {
+                        p.vx = (p.vx / currentSpeed) * limit;
+                        p.vy = (p.vy / currentSpeed) * limit;
+                    }
+                    if (currentSpeed < 0.1) { p.vx = 0; p.vy = 0; }
+                }
+
+                // DASH SPEED CAP
+                if (p.state === 'dash') {
+                    const dashSpeed = Math.hypot(p.vx, p.vy);
+                    if (dashSpeed > 30) {
+                        p.vx = (p.vx / dashSpeed) * 30;
+                        p.vy = (p.vy / dashSpeed) * 30;
+                    }
+                }
+
+                // MOVE X
+                let prevX = p.x;
+                p.x += p.vx;
+                // Map Boundary X
+                if (p.x < 0) { p.x = 0; p.vx = 0; }
+                if (p.x > this.W - p.w) { p.x = this.W - p.w; p.vx = 0; }
+
+                for (let wall of this.walls) {
+                    if (this.rectIntersect(p, wall)) {
+                        // Snap with small epsilon to prevent floating-point sticking
+                        if (prevX + p.w <= wall.x) p.x = wall.x - p.w - 0.01;
+                        else if (prevX >= wall.x + wall.w) p.x = wall.x + wall.w + 0.01;
+                        else {
+                            if (p.x + p.w / 2 < wall.x + wall.w / 2) p.x = wall.x - p.w - 0.01;
+                            else p.x = wall.x + wall.w + 0.01;
+                        }
+                        p.vx = 0;
+                    }
+                }
+
+                // MOVE Y
+                let prevY = p.y;
+                p.y += p.vy;
+                // Map Boundary Y
+                if (p.y < 0) { p.y = 0; p.vy = 0; }
+                if (p.y > this.H - p.h) { p.y = this.H - p.h; p.vy = 0; }
+
+                for (let wall of this.walls) {
+                    if (this.rectIntersect(p, wall)) {
+                        // Snap with small epsilon
+                        if (prevY + p.h <= wall.y) p.y = wall.y - p.h - 0.01;
+                        else if (prevY >= wall.y + wall.h) p.y = wall.y + wall.h + 0.01;
+                        else {
+                            if (p.y + p.h / 2 < wall.y + wall.h / 2) p.y = wall.y - p.h - 0.01;
+                            else p.y = wall.y + wall.h + 0.01;
+                        }
+                        p.vy = 0;
+                    }
+                }
+
+                // FINAL DEPENETRATION (Safety Pass)
+                for (let wall of this.walls) {
+                    if (this.rectIntersect(p, wall)) {
+                        const dx = (p.x + p.w / 2) - (wall.x + wall.w / 2);
+                        const dy = (p.y + p.h / 2) - (wall.y + wall.h / 2);
+                        if (Math.abs(dx / wall.w) > Math.abs(dy / wall.h)) {
+                            p.x = dx > 0 ? wall.x + wall.w + 0.1 : wall.x - p.w - 0.1;
+                            p.vx = 0;
+                        } else {
+                            p.y = dy > 0 ? wall.y + wall.h + 0.1 : wall.y - p.h - 0.1;
+                            p.vy = 0;
+                        }
+                    }
+                }
+
+                // SAFETY CHECK (Fix 'Magnet' bug)
+                if (!isFinite(p.x) || !isFinite(p.y)) {
+                    p.x = 400; p.y = 500; p.vx = 0; p.vy = 0;
+                }
+
+                // Dash friction logic override
+                if (p.state === 'dash') {
+                    p.vx *= 0.89; p.vy *= 0.89;
+                    if (Math.abs(p.vx) < 1 && Math.abs(p.vy) < 1) p.state = 'idle';
+                }
+
+
+                // ATTACKS
+                p.attackBox.active = false;
+                p.attackBox.ulti = false;
+
+                if (this.input[BINDINGS.attack] && p.attackCd === 0 && p.state !== 'dash' && p.stamina >= 5 && !this.input[BINDINGS.ulti]) {
+                    p.attackCd = 10; p.stamina -= 5;
+
+                    const spawnX = p.x + p.w / 2;
+                    const spawnY = p.y + p.h / 2;
+
+                    let aimAngle = Math.atan2(p.lastDir.y, p.lastDir.x);
+
+                    // AIM ASSIST
+                    const bx = this.boss.x + this.boss.w / 2;
+                    const by = this.boss.y + this.boss.h / 2;
+                    const angleToBoss = Math.atan2(by - spawnY, bx - spawnX);
+
+                    let diff = angleToBoss - aimAngle;
+                    while (diff > Math.PI) diff -= Math.PI * 2;
+                    while (diff < -Math.PI) diff += Math.PI * 2;
+
+                    // Snap if within ~25 degrees (0.45 radians)
+                    if (Math.abs(diff) < 0.45) {
+                        aimAngle = angleToBoss;
+                    }
+
+                    const vx = Math.cos(aimAngle) * 12;
+                    const vy = Math.sin(aimAngle) * 12;
+
+                    this.playerProjectiles.push({ x: spawnX, y: spawnY, r: 5, vx: vx, vy: vy, color: '#00ff9d' });
+                    this.spawnParticles(spawnX, spawnY, '#00ff9d', 2, 0.5);
+                }
+
+                if (this.input[BINDINGS.ulti] && p.attackCd === 0 && p.state !== 'dash') {
+                    if (p.heals >= 10) {
+                        p.attackCd = 50;
+                        p.heals -= 10;
+                        p.attackBox.active = true;
+                        p.attackBox.ulti = true;
+                        p.attackBox.x = p.x - 80; p.attackBox.y = p.y - 80;
+                        p.attackBox.w = p.w + 160; p.attackBox.h = p.h + 160;
+
+                        this.spawnParticles(p.x + p.w / 2, p.y + p.h / 2, '#ffd700', 30, 8);
+                        this.shockwaves.push(new Shockwave(p.x + p.w / 2, p.y + p.h / 2, '#ffd700', 200, 10));
+                        this.state.shake = 10;
+                    } else {
+                        if (p.errorCd === 0) { this.state.shake = 8; p.errorCd = 30; }
+                    }
+                }
+            },
+
+            updateBoss() {
+                const b = this.boss; const p = this.player; const data = BOSS_DATA[this.level];
+                const centerP = { x: p.x + p.w / 2, y: p.y + p.h / 2 }; const centerB = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
+                b.timer++;
+
+                // Reset visual effects default
+                b.targetScaleX = 1; b.targetScaleY = 1;
+
+                // SQUASH & STRETCH LERP
+                b.scaleX = lerp(b.scaleX, b.targetScaleX, 0.1);
+                b.scaleY = lerp(b.scaleY, b.targetScaleY, 0.1);
+                b.hoverOffset = 0;
+
+                // FASE 2 TRIGGER
+                if (b.phase === 1 && b.hp <= b.maxHp * 0.5) {
+                    b.phase = 2;
+                    b.color = data.phase2Color;
+                    this.shockwaves.push(new Shockwave(centerB.x, centerB.y, b.color, 500, 15));
+                    this.state.shake = 20;
+
+                    // Emperor Phase 2 Timer (only for level 3)
+                    if (this.level === 3) {
+                        b.emperorTimer = 3600; // 60 seconds at 60fps
+                    }
+
+                    const msg = document.createElement('div');
+                    msg.className = 'phase-text';
+                    msg.innerText = "PHASE 2";
+                    msg.style.color = b.color;
+                    msg.style.textShadow = `0 0 20px ${b.color}`;
+                    document.getElementById('phase-msg-container').appendChild(msg);
+                    setTimeout(() => msg.remove(), 2500);
+                }
+
+                let currentSpeed = data.speed;
+                let currentDelay = data.attackDelay;
+
+                if (b.phase === 2) {
+                    currentSpeed *= 1.15;
+                    currentDelay *= 0.8;
+                }
+
+                // Viewport Shake
+                if (this.state.shake > 0) {
+                    const rx = (Math.random() - 0.5) * this.state.shake * 0.5;
+                    const ry = (Math.random() - 0.5) * this.state.shake * 0.5;
+                    document.getElementById('game-container').style.transform = `translate(${rx}px, ${ry}px)`;
+                } else {
+                    document.getElementById('game-container').style.transform = '';
+                }
+
+                // INTRO MODE: Update Boss Visuals Only
+                if (this.state.intro) {
+                    this.boss.timer++;
+                    this.boss.hoverOffset = Math.sin(this.boss.timer * 0.05) * 5;
+                    this.boss.innerRotation += 0.05;
+                    this.boss.angle += 0.01;
+                    return; // Skip Gameplay Logic
+                }
+
+                // --- LEVEL 2: SENTINEL ---
+                if (this.level === 2) {
+                    // Physics & Initialization
+                    if (typeof b.vx === 'undefined') { b.vx = 0; b.vy = 0; b.tilt = 0; }
+
+                    // VFX: Trail & Engine
+                    if (b.timer % 3 === 0) {
+                        b.trail.push({ x: b.x, y: b.y + b.hoverOffset, angle: b.angle, tilt: b.tilt });
+                        if (b.trail.length > 10) b.trail.shift();
+                    }
+                    if (b.timer % 2 === 0) {
+                        const exAngle = b.angle + Math.PI;
+                        this.particles.push(new Particle(centerB.x + Math.cos(exAngle) * 20, centerB.y + Math.sin(exAngle) * 20, 'rgba(100,200,255,0.5)', 2));
+                    }
+
+                    // Kiting Logic
+                    const dist = Math.hypot(centerP.x - centerB.x, centerP.y - centerB.y);
+                    const kiteDist = 350;
+                    const angleToP = Math.atan2(centerP.y - centerB.y, centerP.x - centerB.x);
+
+                    let targetVx = 0, targetVy = 0;
+                    let speedMod = 1;
+
+                    // Hover (vertical bobbing)
+                    b.hoverOffset = Math.sin(b.timer * 0.05) * 8;
+                    // Face player smoothly
+                    b.angle = lerpAngle(b.angle, angleToP, 0.1);
+
+                    if (b.state === 'idle') {
+                        let moveAngle = angleToP;
+                        if (dist < kiteDist) { moveAngle = angleToP + Math.PI; speedMod = 1.3; } // Retreat
+                        else if (dist > kiteDist + 150) { moveAngle = angleToP; } // Approach
+                        else { moveAngle = angleToP + Math.PI / 2 * (Math.sin(b.timer * 0.02) > 0 ? 1 : -1); speedMod = 0.6; } // Strafe
+
+                        targetVx = Math.cos(moveAngle) * currentSpeed * speedMod;
+                        targetVy = Math.sin(moveAngle) * currentSpeed * speedMod;
+
+                        // Attack Logic
+                        if (b.timer > 60) {
+                            b.timer = 0; const rand = Math.random();
+                            if (rand < 0.3) b.state = 'laser_prep';
+                            else if (rand < 0.6) b.state = 'orb_barrage';
+                            else if (rand < 0.8) b.state = 'teleport_relocate';
+                            else b.state = 'overload';
+                        }
+                    }
+                    else if (b.state === 'orb_barrage') {
+                        // Move while shooting (strafe)
+                        const strafeAngle = angleToP + Math.PI / 2 * (Math.sin(b.timer * 0.1) > 0 ? 1 : -1);
+                        targetVx = Math.cos(strafeAngle) * currentSpeed * 0.8;
+                        targetVy = Math.sin(strafeAngle) * currentSpeed * 0.8;
+
+                        if (b.timer % 5 === 0) {
+                            const ang = (Math.random() - 0.5) * 0.3 + angleToP;
+                            this.projectiles.push({ x: centerB.x, y: centerB.y, r: 8, vx: Math.cos(ang) * 9, vy: Math.sin(ang) * 9, color: b.color });
+                            // Recoil effect
+                            targetVx -= Math.cos(ang) * 5;
+                            targetVy -= Math.sin(ang) * 5;
+                        }
+                        if (b.timer > 90) { b.state = 'idle'; b.timer = 0; }
+                    }
+                    else {
+                        // Actions where boss stops moving
+                        targetVx = 0; targetVy = 0;
+                    }
+
+                    // Apply Physics (Lerp Velocity)
+                    b.vx = lerp(b.vx, targetVx, 0.08); // Smooth acceleration/deceleration
+                    b.vy = lerp(b.vy, targetVy, 0.08);
+                    b.x += b.vx;
+                    b.y += b.vy;
+
+                    // Calculate Tilt based on sideways velocity
+                    const rightX = Math.cos(b.angle + Math.PI / 2);
+                    const rightY = Math.sin(b.angle + Math.PI / 2);
+                    const sideSpeed = b.vx * rightX + b.vy * rightY;
+                    b.tilt = lerp(b.tilt, sideSpeed * 0.05, 0.1);
+
+                    // Special States
+                    if (b.state === 'laser_prep') {
+                        b.angle = angleToP;
+                        // Vibration
+                        b.x += (Math.random() - 0.5) * 2; b.y += (Math.random() - 0.5) * 2;
+
+                        if (b.timer % 4 === 0) {
+                            // Charge particles inward
+                            const pAngle = Math.random() * Math.PI * 2;
+                            const chargeDist = 60 + Math.random() * 40;
+                            this.particles.push(new Particle(centerB.x + Math.cos(pAngle) * chargeDist, centerB.y + Math.sin(pAngle) * chargeDist, '#ff0055', -2)); // Negative speed = implosion
+                        }
+                        // Draw aiming line
+                        if (b.timer % 2 === 0) {
+                            const aimDist = 1000;
+                            this.particles.push(new Particle(centerB.x + Math.cos(b.angle) * aimDist, centerB.y + Math.sin(b.angle) * aimDist, 'rgba(255,0,50,0.5)', 0));
+                        }
+
+                        if (b.timer > 50) {
+                            b.state = 'laser_fire'; b.timer = 0;
+                            this.projectiles.push({ x: centerB.x, y: centerB.y, r: 30, vx: Math.cos(b.angle) * 40, vy: Math.sin(b.angle) * 40, color: '#ff0055' });
+                            this.shockwaves.push(new Shockwave(centerB.x, centerB.y, '#ff0055', 150, 20));
+                            this.state.shake = 20;
+                            // Recoil
+                            b.vx -= Math.cos(b.angle) * 15;
+                            b.vy -= Math.sin(b.angle) * 15;
+                        }
+                    }
+                    else if (b.state === 'laser_fire') {
+                        if (b.timer > 10) { b.state = 'idle'; b.timer = 0; }
+                    }
+                    else if (b.state === 'teleport_relocate') {
+                        // Spin up
+                        b.angle += b.timer * 0.05;
+                        b.scaleX = Math.max(0, 1 - b.timer / 20);
+                        b.scaleY = Math.max(0, 1 - b.timer / 20);
+
+                        if (b.timer === 20) {
+                            this.spawnParticles(centerB.x, centerB.y, b.color, 30, 8); // Explosion
+                            // Move
+                            b.x = 100 + Math.random() * (this.W - 200);
+                            b.y = 100 + Math.random() * (this.H - 200);
+                            // Reset scales for appear
+                            b.scaleX = 0; b.scaleY = 0;
+                            b.targetScaleX = 1; b.targetScaleY = 1;
+                        }
+                        if (b.timer > 20) {
+                            // Reappearing
+                            b.scaleX = lerp(b.scaleX, 1, 0.2);
+                            b.scaleY = lerp(b.scaleY, 1, 0.2);
+                        }
+                        if (b.timer > 40) { b.state = 'idle'; b.timer = 0; }
+                    }
+                    else if (b.state === 'overload') {
+                        b.angle += 0.2;
+                        if (b.timer % 3 === 0) {
+                            for (let k = 0; k < 4; k++) {
+                                const a = b.angle + k * (Math.PI / 2);
+                                this.projectiles.push({ x: centerB.x, y: centerB.y, r: 10, vx: Math.cos(a) * 9, vy: Math.sin(a) * 9, color: '#fff' });
+                            }
+                        }
+                        if (b.timer > 90) { b.state = 'idle'; b.timer = 0; }
+                    }
+
+                }
+                // --- LEVEL 3: THE EMPEROR ---
+                else if (this.level === 3) {
+                    // Physics & Movement (Floating Deity)
+                    const dist = Math.hypot(centerP.x - centerB.x, centerP.y - centerB.y);
+                    const angleToP = Math.atan2(centerP.y - centerB.y, centerP.x - centerB.x);
+
+                    // Always drift towards center Y, track player X loosely
+                    const targetX = lerp(b.x, centerP.x - b.w / 2, 0.02);
+                    const targetY = lerp(b.y, 100 + Math.sin(b.timer * 0.02) * 50, 0.05);
+                    b.x = targetX; b.y = targetY;
+                    b.hoverOffset = Math.sin(b.timer * 0.05) * 10;
+                    b.angle += 0.02; // Slow majestic rotation
+
+                    // Attack Logic
+                    if (b.state === 'idle') {
+                        if (b.timer > 80) {
+                            b.timer = 0; const rand = Math.random();
+                            if (rand < 0.3) b.state = 'golden_rain';
+                            else if (rand < 0.6) b.state = 'sun_flare';
+                            else b.state = 'command_swords';
+                        }
+                    }
+                    else if (b.state === 'golden_rain') {
+                        // Projectiles from sky
+                        if (b.timer % 5 === 0) {
+                            const rx = Math.random() * this.W;
+                            this.projectiles.push({ x: rx, y: -50, r: 6, vx: 0, vy: 8, color: '#ffd700' });
+                            this.warnings.push(new WarningZone(rx, this.H - 50, 30, 60, (wx, wy, wr) => { })); // Just visual warning at bottom
+                        }
+                        if (b.timer > 100) { b.state = 'idle'; b.timer = 0; }
+                    }
+                    else if (b.state === 'sun_flare') {
+                        if (b.timer === 1) { this.state.shake = 5; b.color = '#fff'; }
+                        if (b.timer === 40) {
+                            // Burst
+                            this.shockwaves.push(new Shockwave(centerB.x, centerB.y, '#ffd700', 500, 15));
+                            this.state.shake = 20;
+                            for (let k = 0; k < 16; k++) {
+                                const a = k * (Math.PI * 2 / 16);
+                                this.projectiles.push({ x: centerB.x, y: centerB.y, r: 12, vx: Math.cos(a) * 6, vy: Math.sin(a) * 6, color: '#ffaa00' });
+                            }
+                        }
+                        if (b.timer > 60) { b.state = 'idle'; b.timer = 0; b.color = data.color; }
+                    }
+                    else if (b.state === 'command_swords') {
+                        if (b.timer % 10 === 0 && b.timer < 50) {
+                            // Summon tracking orb
+                            this.projectiles.push({
+                                x: centerB.x + (Math.random() - 0.5) * 100, y: centerB.y + (Math.random() - 0.5) * 100,
+                                r: 10, vx: Math.cos(angleToP) * 5, vy: Math.sin(angleToP) * 5, color: '#fff'
+                            });
+                        }
+                        if (b.timer > 60) { b.state = 'idle'; b.timer = 0; }
+                    }
+
+                    // Emperor Phase 2 Timer Countdown
+                    if (b.phase === 2 && b.emperorTimer !== undefined) {
+                        b.emperorTimer--;
+                        if (b.emperorTimer <= 0) {
+                            // Heal boss to full
+                            b.hp = b.maxHp;
+                            b.emperorTimer = 3600; // Reset timer
+                            this.shockwaves.push(new Shockwave(centerB.x, centerB.y, '#00ff00', 500, 15));
+                            this.state.shake = 15;
+
+                            const msg = document.createElement('div');
+                            msg.className = 'phase-text';
+                            msg.innerText = "EMPEROR HEALED!";
+                            msg.style.color = '#00ff00';
+                            msg.style.textShadow = '0 0 20px #00ff00';
+                            document.getElementById('phase-msg-container').appendChild(msg);
+                            setTimeout(() => msg.remove(), 2500);
+                        }
+                    }
+                }
+                // --- LEVEL 1: THE GUARDIAN ---
+                else {
+                    // Update VFX (Guardian)
+                    // ... (Existing Guardian Logic)
+                    if (this.level === 1) {
+                        // Dust when moving
+                        if (b.timer % 5 === 0) {
+                            const dustAngle = b.angle + Math.PI + (Math.random() - 0.5);
+                            this.particles.push(new Particle(centerB.x + Math.cos(dustAngle) * (b.w / 2), centerB.y + Math.sin(dustAngle) * (b.h / 2), '#555', 1));
+                        }
+                        // Sparks if shield is up
+                        if (b.shield && b.timer % 10 === 0) {
+                            this.particles.push(new Particle(centerB.x, centerB.y, '#00d4ff', 3));
+                        }
+                    }
+
+                    if (b.state === 'idle') {
+                        const targetAngle = Math.atan2(centerP.y - centerB.y, centerP.x - centerB.x);
+                        b.angle = lerpAngle(b.angle, targetAngle, 0.1);
+                        b.hoverOffset = Math.sin(b.timer * 0.05) * 5;
+                        b.x += Math.cos(targetAngle) * currentSpeed;
+                        b.y += Math.sin(targetAngle) * currentSpeed;
+
+                        if (b.timer > currentDelay) {
+                            b.timer = 0; const rand = Math.random();
+                            if (b.phase === 2 && Math.random() < 0.35) {
+                                if (this.level === 1) b.state = 'nova_warn';
+                                else if (this.level === 3) b.state = 'meteor_rain';
+                            }
+                            else {
+                                if (rand < 0.2) b.state = 'charge_warn';
+                                else if (rand < 0.35) {
+                                    if (this.level === 1) b.state = 'triple_shoot';
+                                    else if (this.level === 3) b.state = 'ground_eruption';
+                                }
+                                else if (rand < 0.5) b.state = 'spin';
+                                else if (rand < 0.65) b.state = 'smash';
+                                else if (rand < 0.8 && this.level === 1) b.state = 'wall_summon'; // Guardian
+                                else if (rand < 0.95 && this.level === 1) b.state = 'gravity_slam'; // Guardian
+                                else if (rand < 0.8 && this.level === 2) b.state = 'repulsion_field'; // Sentinel
+                                else if (rand < 0.95 && this.level === 2) b.state = 'gravity_well'; // Sentinel
+                                else if (rand < 0.8 && this.level === 3) b.state = 'block_maze'; // Emperor
+                                else if (rand < 0.95 && this.level === 3) b.state = 'orbital_gravity'; // Emperor
+                                else b.state = 'shoot';
+                            }
+                        }
+                    }
+                    else if (b.state === 'charge_warn') {
+                        b.color = '#fff';
+                        b.targetScaleX = 1.3; b.targetScaleY = 0.7;
+                        const angle = Math.atan2(centerP.y - centerB.y, centerP.x - centerB.x);
+                        b.angle = angle;
+                        b.x -= Math.cos(angle) * 0.5; b.y -= Math.sin(angle) * 0.5;
+                        if (b.timer === 39) { b.vx = Math.cos(angle) * 16; b.vy = Math.sin(angle) * 16; }
+                        if (b.timer > 40) { b.state = 'charge'; b.timer = 0; b.color = b.phase === 2 ? data.phase2Color : data.color; }
+                    }
+                    else if (b.state === 'charge') {
+                        b.x += b.vx; b.y += b.vy;
+                        this.spawnParticles(centerB.x, centerB.y, b.color, 1);
+                        if (b.x < 0 || b.x > this.W - b.w || b.y < 0 || b.y > this.H - b.h) { b.state = 'idle'; b.timer = 0; this.state.shake = 5; }
+                        if (b.timer > 40) { b.vx *= 0.1; b.vy *= 0.1; b.state = 'idle'; b.timer = 0; }
+                    }
+                    else if (b.state === 'spin') {
+                        b.angle += 0.5;
+                        const angleToPlayer = Math.atan2(centerP.y - centerB.y, centerP.x - centerB.x);
+                        b.x += Math.cos(angleToPlayer) * 3.5; b.y += Math.sin(angleToPlayer) * 3.5;
+                        if (p.iframes === 0 && this.rectIntersect(p, { x: b.x - 20, y: b.y - 20, w: b.w + 40, h: b.h + 40 })) this.takeDamage(1);
+                        if (b.timer > 90) { b.timer = 0; b.state = 'idle'; }
+                    }
+                    else if (b.state === 'smash') {
+                        if (b.timer < 30) { b.targetScaleX = 0.7; b.targetScaleY = 1.4; b.hoverOffset = -b.timer; }
+                        if (b.timer === 40) { this.state.shake = 15; this.shockwaves.push(new Shockwave(centerB.x, centerB.y, b.color)); b.scaleX = 1.5; b.scaleY = 0.5; }
+                        if (b.timer > 60) { b.timer = 0; b.state = 'idle'; }
+                    }
+                    else if (b.state === 'shoot') {
+                        const targetAngle = Math.atan2(centerP.y - centerB.y, centerP.x - centerB.x);
+                        b.angle = lerpAngle(b.angle, targetAngle, 0.2);
+                        if (b.timer % 12 === 0) this.projectiles.push({ x: centerB.x, y: centerB.y, r: 8, vx: Math.cos(b.angle) * 7, vy: Math.sin(b.angle) * 7 });
+                        if (b.timer > data.shootRate) { b.timer = 0; b.state = 'idle'; }
+                    }
+                    else if (b.state === 'triple_shoot') {
+                        const angle = Math.atan2(centerP.y - centerB.y, centerP.x - centerB.x);
+                        b.angle = lerpAngle(b.angle, angle, 0.2);
+                        [-0.3, 0, 0.3].forEach(off => { this.projectiles.push({ x: centerB.x, y: centerB.y, r: 8, vx: Math.cos(angle + off) * 7, vy: Math.sin(angle + off) * 7 }); });
+                        b.state = 'idle'; b.timer = 0;
+                    }
+                    else if (b.state === 'nova_warn') {
+                        b.color = '#fff'; b.x += (Math.random() - 0.5) * 2; b.y += (Math.random() - 0.5) * 2;
+                        if (b.timer > 30) {
+                            b.state = 'nova_boom'; b.timer = 0; b.color = data.phase2Color;
+                            for (let i = 0; i < 12; i++) { const ang = (Math.PI * 2 / 12) * i; this.projectiles.push({ x: centerB.x, y: centerB.y, r: 10, vx: Math.cos(ang) * 9, vy: Math.sin(ang) * 9 }); }
+                            this.shockwaves.push(new Shockwave(centerB.x, centerB.y, data.phase2Color, 200, 8));
+                        }
+                    }
+                    else if (b.state === 'nova_boom') { if (b.timer > 20) { b.state = 'idle'; b.timer = 0; } }
+                    else if (b.state === 'wall_summon') {
+                        if (b.timer === 1) {
+                            // Spawn 3-4 walls in random positions
+                            const numWalls = 3 + Math.floor(Math.random() * 2);
+                            for (let i = 0; i < numWalls; i++) {
+                                const isVertical = Math.random() < 0.5;
+                                const x = Math.random() * (this.W - 100) + 50;
+                                const y = Math.random() * (this.H - 100) + 50;
+                                const w = isVertical ? 20 : 150;
+                                const h = isVertical ? 150 : 20;
+                                this.walls.push(new Wall(x, y, w, h, 240)); // 4 second duration
+                            }
+                            this.state.shake = 8;
+                        }
+                        if (b.timer > 30) { b.state = 'idle'; b.timer = 0; }
+                    }
+                    else if (b.state === 'gravity_slam') {
+                        b.state = 'ground_eruption'; b.timer = 0; // Replace with eruption
+                    }
+
+                    else if (b.state === 'repulsion_field') {
+                        b.state = 'triple_shoot'; b.timer = 0; // Replace with shooting
+                    }
+
+                    else if (b.state === 'gravity_well') {
+                        b.state = 'nova_warn'; b.timer = 0; // Replace with nova
+                    }
+
+                    else if (b.state === 'block_maze') {
+                        if (b.timer === 1) {
+                            // Emperor: Create a grid of walls forming a maze
+                            const gridSize = 3;
+                            const cellW = this.W / gridSize;
+                            const cellH = this.H / gridSize;
+                            for (let i = 0; i < gridSize - 1; i++) {
+                                for (let j = 0; j < gridSize - 1; j++) {
+                                    if (Math.random() < 0.6) {
+                                        const x = (i + 1) * cellW;
+                                        const y = j * cellH + cellH / 2;
+                                        this.walls.push(new Wall(x - 10, y, 20, cellH, 240));
+                                    }
+                                }
+                            }
+                            this.state.shake = 10;
+                            this.spawnParticles(centerB.x, centerB.y, '#ffd700', 25);
+                        }
+                        if (b.timer > 40) { b.state = 'idle'; b.timer = 0; }
+                    }
+                    else if (b.state === 'orbital_gravity') {
+                        b.state = 'nova_warn'; b.timer = 0; // Replace with nova
+                    }
+
+                    else if (b.state === 'ground_eruption') {
+                        if (b.timer === 1) {
+                            b.scaleX = 0.8; b.scaleY = 1.3;
+                            for (let i = 0; i < 3; i++) {
+                                let ex = Math.max(50, Math.min(this.W - 50, p.x + (Math.random() - 0.5) * 300));
+                                let ey = Math.max(50, Math.min(this.H - 50, p.y + (Math.random() - 0.5) * 300));
+                                this.warnings.push(new WarningZone(ex, ey, 40, 60, (x, y, r) => {
+                                    this.shockwaves.push(new Shockwave(x, y, '#ffd700', r + 20, 5));
+                                    if (p.iframes === 0 && Math.hypot(centerP.x - x, centerP.y - y) < r + 10) this.takeDamage(1);
+                                }));
+                            }
+                        }
+                        if (b.timer > 60) { b.state = 'idle'; b.timer = 0; }
+                    }
+                    else if (b.state === 'meteor_rain') {
+                        if (b.timer % 5 === 0) { let mx = Math.random() * this.W; this.projectiles.push({ x: mx, y: -20, r: 12, vx: (Math.random() - 0.5) * 2, vy: 9 + Math.random() * 4 }); }
+                        if (b.timer > 80) { b.state = 'idle'; b.timer = 0; }
+                    }
+                }
+
+                b.x = Math.max(0, Math.min(this.W - b.w, b.x)); b.y = Math.max(0, Math.min(this.H - b.h, b.y));
+            },
+
+
+            updateEntities() {
+                for (let i = this.projectiles.length - 1; i >= 0; i--) {
+                    let pr = this.projectiles[i]; pr.x += pr.vx; pr.y += pr.vy;
+                    if (pr.x < -50 || pr.x > this.W + 50 || pr.y < -50 || pr.y > this.H + 50) this.projectiles.splice(i, 1);
+                }
+                for (let i = this.playerProjectiles.length - 1; i >= 0; i--) {
+                    let pr = this.playerProjectiles[i]; pr.x += pr.vx; pr.y += pr.vy;
+                    if (pr.x < -50 || pr.x > this.W + 50 || pr.y < -50 || pr.y > this.H + 50) this.playerProjectiles.splice(i, 1);
+                }
+                for (let i = this.shockwaves.length - 1; i >= 0; i--) { let sw = this.shockwaves[i]; sw.update(); if (!sw.active) this.shockwaves.splice(i, 1); }
+                for (let i = this.warnings.length - 1; i >= 0; i--) { let w = this.warnings[i]; w.update(); if (!w.active) this.warnings.splice(i, 1); }
+                for (let i = this.particles.length - 1; i >= 0; i--) { let p = this.particles[i]; p.update(); if (p.life <= 0) this.particles.splice(i, 1); }
+                for (let i = this.walls.length - 1; i >= 0; i--) { let w = this.walls[i]; w.update(); if (!w.active) this.walls.splice(i, 1); }
+                for (let i = this.soulPickups.length - 1; i >= 0; i--) {
+                    let s = this.soulPickups[i]; s.update();
+                    if (!s.active) { this.soulPickups.splice(i, 1); continue; }
+                    const dist = Math.hypot(this.player.x + this.player.w / 2 - s.x, this.player.y + this.player.h / 2 - s.y);
+                    if (dist < this.player.w / 2 + s.r) {
+                        this.souls += 10;
+                        localStorage.setItem('neoSoulsPoints', this.souls);
+                        this.spawnParticles(s.x, s.y, s.color, 12);
+                        this.soulPickups.splice(i, 1);
+                        const popup = document.createElement('div');
+                        popup.className = 'soul-popup';
+                        popup.innerText = `+10 SOULS`;
+                        popup.style.left = `${this.player.x + this.player.w / 2}px`;
+                        popup.style.top = `${this.player.y}px`;
+                        document.getElementById('game-container').appendChild(popup);
+                        setTimeout(() => popup.remove(), 1200);
+                    }
+                }
+
+            },
+
+            checkCollisions() {
+                const p = this.player; const b = this.boss; const centerP = { x: p.x + p.w / 2, y: p.y + p.h / 2 };
+
+                // PLAYER PROJECTILES vs BOSS
+                for (let i = this.playerProjectiles.length - 1; i >= 0; i--) {
+                    let pr = this.playerProjectiles[i];
+                    if (this.rectIntersect({ x: pr.x - pr.r, y: pr.y - pr.r, w: pr.r * 2, h: pr.r * 2 }, b)) {
+                        let dmg = Math.floor(12 * (p.damageMultiplier || 1)); // Damage with multiplier
+                        b.hp -= dmg;
+                        this.showDamage(pr.x, pr.y, dmg, '#00ff9d');
+                        this.spawnParticles(pr.x, pr.y, '#00ff9d', 3);
+
+                        // Boss knockback from projectile
+                        const dx = b.x - pr.x;
+                        const dy = b.y - pr.y;
+                        const dist = Math.hypot(dx, dy) || 1;
+                        b.vx += (dx / dist) * 3;
+                        b.vy += (dy / dist) * 3;
+
+                        this.playerProjectiles.splice(i, 1);
+
+                        if (p.healCharge < p.maxHealCharge) {
+                            p.healCharge++;
+                            if (p.healCharge >= p.maxHealCharge) {
+                                p.heals++; p.healCharge = 0;
+                                this.spawnParticles(p.x, p.y, '#ffd700', 15);
+                            }
+                        }
+                        if (b.hp <= 0) this.gameOver(true);
+                    }
+                }
+
+                if (p.attackBox.active && p.attackBox.ulti && this.rectIntersect(p.attackBox, b)) {
+                    let baseDmg = 50 * (p.damageMultiplier || 1); // Ulti damage with multiplier
+                    b.hp -= baseDmg;
+                    const color = '#ffd700';
+                    this.showDamage(b.x + b.w / 2, b.y, Math.floor(baseDmg), color);
+                    this.spawnParticles(b.x + b.w / 2, b.y + b.h / 2, color, 10);
+                    this.state.shake = 8;
+
+                    // Boss knockback from ulti
+                    const dx = b.x - p.x;
+                    const dy = b.y - p.y;
+                    const dist = Math.hypot(dx, dy) || 1;
+                    b.vx += (dx / dist) * 12;
+                    b.vy += (dy / dist) * 12;
+                    if (b.hp <= 0) this.gameOver(true);
+                    p.attackBox.active = false;
+                }
+
+                if (p.iframes === 0 && p.state !== 'dash') {
+                    let damageTaken = false; // Track if damage was taken this frame
+
+                    // Boss body collision
+                    if (this.rectIntersect(p, b)) {
+                        this.takeDamage(1);
+                        damageTaken = true;
+                    }
+
+                    // Projectile collisions
+                    if (!damageTaken) {
+                        for (let i = this.projectiles.length - 1; i >= 0; i--) {
+                            let pr = this.projectiles[i];
+                            if (Math.hypot(centerP.x - pr.x, centerP.y - pr.y) < pr.r + 10) {
+                                this.takeDamage(1);
+                                this.projectiles.splice(i, 1);
+                                damageTaken = true;
+                                break; // Only one projectile hit per frame
+                            }
+                        }
+                    }
+
+                    // Shockwave collisions
+                    if (!damageTaken) {
+                        for (let sw of this.shockwaves) {
+                            if (Math.abs(Math.hypot(centerP.x - sw.x, centerP.y - sw.y) - sw.radius) < 10) {
+                                this.takeDamage(1);
+                                break; // Only one shockwave hit per frame
+                            }
+                        }
+                    }
+                }
+            },
+
+            takeDamage(amt) {
+                this.player.hp -= 1;
+                this.player.iframes = 60; // 1 segundo de invulnerabilidad
+                this.player.hitAnim = 10;
+                this.player.isHealing = false; this.player.healTimer = 0;
+                this.state.shake = 10; this.spawnParticles(this.player.x, this.player.y, '#ff0000', 10);
+
+                // Knockback: push player away from boss
+                const dx = this.player.x - this.boss.x;
+                const dy = this.player.y - this.boss.y;
+                const dist = Math.hypot(dx, dy) || 1;
+                const knockbackForce = 8;
+                this.player.vx += (dx / dist) * knockbackForce;
+                this.player.vy += (dy / dist) * knockbackForce;
+
+                // HUD Shake
+                const hud = document.getElementById('hud-player');
+                hud.classList.remove('shake-element');
+                void hud.offsetWidth;
+                hud.classList.add('shake-element');
+
+                if (this.player.hp <= 0) this.gameOver(false);
+            },
+
+            rectIntersect(r1, r2) {
+                return !(r2.x >= r1.x + r1.w || r2.x + r2.w <= r1.x || r2.y >= r1.y + r1.h || r2.y + r2.h <= r1.y);
+            },
+            spawnParticles(x, y, color, count, speed = 5) { for (let i = 0; i < count; i++) this.particles.push(new Particle(x, y, color, speed)); },
+            showDamage(x, y, amount, color = '#fff') {
+                const el = document.createElement('div'); el.className = 'dmg-num'; el.innerText = `-${amount}`;
+                el.style.left = (x + 10) + 'px'; el.style.top = (y - 20) + 'px'; el.style.color = color;
+                if (color !== '#fff') el.style.fontSize = '1.5rem';
+                document.getElementById('damage-layer').appendChild(el);
+                setTimeout(() => el.remove(), 800);
+            },
+
+            updateUI() {
+                // Update segmented health bar
+                const segments = document.querySelectorAll('.hp-segment');
+                segments.forEach((seg, i) => {
+                    if (i < this.player.hp) {
+                        seg.classList.add('active');
+                    } else {
+                        seg.classList.remove('active');
+                    }
+                });
+
+                document.getElementById('st-bar').style.width = Math.max(0, (this.player.stamina / this.player.maxSt) * 100) + '%';
+                document.getElementById('boss-bar').style.width = Math.max(0, (this.boss.hp / this.boss.maxHp) * 100) + '%';
+                document.getElementById('heal-count').innerText = `x${this.player.heals}`;
+                document.getElementById('heal-charge-bar').style.width = (this.player.healCharge / this.player.maxHealCharge * 100) + '%';
+
+                const ultiUI = document.getElementById('ulti-ui');
+                if (this.player.heals >= 10) {
+                    ultiUI.style.opacity = '1';
+                    ultiUI.classList.add('ulti-ready');
+                } else {
+                    ultiUI.style.opacity = '0.3';
+                    ultiUI.classList.remove('ulti-ready');
+                }
+
+                // Emperor Timer Display
+                const timerEl = document.getElementById('emperor-timer');
+                if (this.level === 3 && this.boss.phase === 2 && this.boss.emperorTimer !== undefined) {
+                    timerEl.style.display = 'block';
+                    const seconds = Math.ceil(this.boss.emperorTimer / 60);
+                    document.getElementById('emperor-timer-value').innerText = seconds;
+
+                    // Warning color when time is low
+                    if (seconds <= 10) {
+                        timerEl.style.color = '#ff0000';
+                        timerEl.style.textShadow = '0 0 15px #ff0000';
+                    } else {
+                        timerEl.style.color = '#ffd700';
+                        timerEl.style.textShadow = '0 0 10px #ffd700';
+                    }
+                } else {
+                    timerEl.style.display = 'none';
+                }
+            },
+
+            gameOver(win) {
+                this.state.running = false; this.state.over = true;
+                this.canvas.style.cursor = 'default'; // Restore cursor
+                const goScreen = document.getElementById('go-screen');
+                goScreen.classList.remove('hidden');
+                const title = document.getElementById('end-title'); const msg = document.getElementById('end-msg');
+                if (win) {
+                    title.innerText = "¡VICTORIA!"; title.style.color = "#00ff9d"; msg.innerText = "Jefe eliminado.";
+                    if (this.level >= this.unlocked && this.unlocked < 3) { this.unlocked++; localStorage.setItem('neoSoulsProgress', this.unlocked); }
+                } else {
+                    title.innerText = "HAS MUERTO"; title.style.color = "#ff0055"; msg.innerText = "Tu luz se ha apagado.";
+                }
+            },
+
+            draw() {
+                let sx = 0, sy = 0;
+                if (this.state.shake > 0) { sx = (Math.random() - 0.5) * this.state.shake; sy = (Math.random() - 0.5) * this.state.shake; }
+                this.ctx.save(); this.ctx.translate(sx, sy);
+                this.ctx.fillStyle = '#050505'; this.ctx.fillRect(0, 0, this.W, this.H);
+
+                this.ctx.strokeStyle = '#111'; this.ctx.lineWidth = 1; this.ctx.beginPath();
+                for (let i = 0; i <= this.W; i += 50) { this.ctx.moveTo(i, 0); this.ctx.lineTo(i, this.H); }
+                for (let i = 0; i <= this.H; i += 50) { this.ctx.moveTo(0, i); this.ctx.lineTo(this.W, i); }
+                this.ctx.stroke();
+
+                this.warnings.forEach(w => w.draw(this.ctx));
+                this.shockwaves.forEach(sw => sw.draw(this.ctx));
+
+                this.soulPickups.forEach(s => s.draw(this.ctx));
+                this.walls.forEach(w => w.draw(this.ctx));
+
+                // BOSS
+                this.ctx.save();
+                this.ctx.translate(this.boss.x + this.boss.w / 2, this.boss.y + this.boss.h / 2 + this.boss.hoverOffset);
+                this.ctx.rotate(this.boss.angle);
+
+                // Aplicar escala (Squash & Stretch)
+                this.ctx.scale(this.boss.scale, this.boss.scale);
+
+                if (this.boss.phase === 2) {
+                    this.ctx.shadowBlur = 20;
+                    this.ctx.shadowColor = this.boss.color;
+                }
+
+                if (this.level === 2) {
+                    // SENTINEL VISUALS
+                    // Draw Trails
+                    if (this.boss.trail) {
+                        this.boss.trail.forEach((pos, i) => {
+                            this.ctx.save();
+                            this.ctx.translate(pos.x + this.boss.w / 2, pos.y + this.boss.h / 2);
+                            this.ctx.rotate(pos.angle);
+                            if (pos.tilt) this.ctx.rotate(pos.tilt);
+                            this.ctx.globalAlpha = 0.1 + (i / 20); // Fade in last positions
+                            this.ctx.fillStyle = this.boss.color;
+                            this.ctx.scale(0.8, 0.8);
+                            this.ctx.rotate(Math.PI / 4);
+                            this.ctx.fillRect(-this.boss.w / 2, -this.boss.h / 2, this.boss.w, this.boss.h);
+                            this.ctx.restore();
+                        });
+                    }
+
+                    // Dynamic Tilt
+                    if (this.boss.tilt) this.ctx.rotate(this.boss.tilt);
+
+                    // Glow
+                    this.ctx.shadowBlur = 25;
+                    this.ctx.shadowColor = this.boss.color;
+
+                    // Diamond Body (Gradient + Tech)
+                    this.ctx.save();
+                    this.ctx.rotate(Math.PI / 4);
+
+                    // Gradient Fill
+                    const grd = this.ctx.createLinearGradient(-30, -30, 30, 30);
+                    grd.addColorStop(0, '#fff');
+                    grd.addColorStop(0.2, this.boss.color);
+                    grd.addColorStop(1, '#000');
+                    this.ctx.fillStyle = grd;
+                    this.ctx.fillRect(-this.boss.w / 2, -this.boss.h / 2, this.boss.w, this.boss.h);
+
+                    // Tech Details (Circuitry)
+                    this.ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+                    this.ctx.lineWidth = 2;
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(-15, -30); this.ctx.lineTo(-15, 30);
+                    this.ctx.moveTo(15, -30); this.ctx.lineTo(15, 30);
+                    this.ctx.moveTo(-30, 0); this.ctx.lineTo(30, 0);
+                    this.ctx.stroke();
+
+                    // Inner Core Pulse
+                    const pulse = 1 + Math.sin(this.boss.timer * 0.2) * 0.15;
+                    this.ctx.fillStyle = '#fff';
+                    const cw = this.boss.w * 0.4 * pulse;
+                    this.ctx.shadowBlur = 50; this.ctx.shadowColor = "#fff"; // Intense core glow
+                    this.ctx.fillRect(-cw / 2, -cw / 2, cw, cw);
+                    this.ctx.restore();
+
+                    // Rings (Complex)
+                    this.ctx.rotate(-Math.PI / 4); // Reset
+
+                    // Ring 1 (Inner, White)
+                    this.ctx.save();
+                    this.ctx.rotate(this.boss.timer * 0.05);
+                    this.ctx.strokeStyle = '#fff';
+                    this.ctx.lineWidth = 3;
+                    this.ctx.setLineDash([10, 5]); // Dashed
+                    this.ctx.beginPath();
+                    this.ctx.arc(0, 0, this.boss.w * 0.85, 0, Math.PI * 2);
+                    this.ctx.stroke();
+                    this.ctx.restore();
+
+                    // Ring 2 (Outer, Colored)
+                    this.ctx.save();
+                    this.ctx.rotate(-this.boss.timer * 0.03 + Math.PI);
+                    this.ctx.strokeStyle = this.boss.color;
+                    this.ctx.lineWidth = 4;
+                    this.ctx.setLineDash([5, 15]); // Tech segments
+                    this.ctx.beginPath();
+                    this.ctx.arc(0, 0, this.boss.w * 1.2, 0, Math.PI * 2);
+                    this.ctx.stroke();
+                    this.ctx.restore();
+
+                } else if (this.level === 1) {
+                    // GUARDIAN VISUALS (Cyber-Fortress)
+                    this.ctx.shadowBlur = 40; this.ctx.shadowColor = this.boss.color;
+
+                    // 1. Heavy Base (Rotating Slow)
+                    this.ctx.save();
+                    this.ctx.rotate(Math.sin(this.boss.timer * 0.03) * 0.1); // Sway
+                    this.ctx.fillStyle = '#111';
+                    this.ctx.fillRect(-this.boss.w / 2, -this.boss.h / 2, this.boss.w, this.boss.h);
+
+                    // Neon Trim
+                    this.ctx.strokeStyle = this.boss.color;
+                    this.ctx.lineWidth = 2;
+                    this.ctx.shadowBlur = 10;
+                    this.ctx.strokeRect(-this.boss.w / 2 + 4, -this.boss.h / 2 + 4, this.boss.w - 8, this.boss.h - 8);
+
+                    // 2. Inner Cog (Rotating Fast)
+                    this.ctx.save();
+                    this.ctx.rotate(this.boss.timer * 0.05);
+                    this.ctx.strokeStyle = '#fff';
+                    this.ctx.lineWidth = 5;
+                    this.ctx.shadowBlur = 20; this.ctx.shadowColor = '#fff';
+                    this.ctx.strokeRect(-18, -18, 36, 36);
+
+                    // Core Eye
+                    this.ctx.fillStyle = '#fff';
+                    this.ctx.beginPath(); this.ctx.arc(0, 0, 8, 0, Math.PI * 2); this.ctx.fill();
+                    this.ctx.restore(); // End Inner Cog
+
+                    this.ctx.restore(); // End Base Sway
+
+                    // 3. Shield (Force Field)
+                    if (this.boss.shield) {
+                        const sPulse = 0.5 + Math.sin(this.boss.timer * 0.2) * 0.2;
+                        this.ctx.fillStyle = this.boss.color;
+                        this.ctx.globalAlpha = 0.2 * sPulse;
+                        this.ctx.beginPath();
+                        // Hexagon Shape for Shield
+                        for (let k = 0; k < 6; k++) {
+                            const ang = k * Math.PI / 3 + this.boss.timer * 0.02;
+                            const r = this.boss.w * 1.2;
+                            const sx = Math.cos(ang) * r; const sy = Math.sin(ang) * r;
+                            if (k === 0) this.ctx.moveTo(sx, sy); else this.ctx.lineTo(sx, sy);
+                        }
+                        this.ctx.closePath();
+                        this.ctx.fill();
+                        this.ctx.globalAlpha = 1;
+
+                        this.ctx.strokeStyle = '#fff';
+                        this.ctx.lineWidth = 2;
+                        this.ctx.stroke();
+                    }
+                } else {
+                    // EMPEROR VISUALS (Divine Engine)
+                    this.ctx.shadowBlur = 50; this.ctx.shadowColor = this.boss.color;
+
+                    // Rotating Star Core
+                    this.ctx.save();
+                    this.ctx.rotate(this.boss.timer * 0.02);
+                    this.ctx.fillStyle = this.boss.color;
+                    this.ctx.fillRect(-this.boss.w / 2, -this.boss.h / 2, this.boss.w, this.boss.h);
+                    this.ctx.rotate(Math.PI / 4);
+                    this.ctx.fillStyle = '#ffaa00';
+                    this.ctx.globalAlpha = 0.8;
+                    this.ctx.fillRect(-this.boss.w / 2, -this.boss.h / 2, this.boss.w, this.boss.h);
+                    this.ctx.restore();
+
+                    // Floating Halo
+                    this.ctx.save();
+                    this.ctx.rotate(-this.boss.timer * 0.04);
+                    this.ctx.strokeStyle = '#fff'; this.ctx.lineWidth = 3;
+                    this.ctx.beginPath(); this.ctx.arc(0, 0, this.boss.w * 1.3, 0, Math.PI * 2); this.ctx.stroke();
+
+                    // Orbs on Halo
+                    for (let k = 0; k < 8; k++) {
+                        const a = k * Math.PI * 2 / 8;
+                        const ox = Math.cos(a) * this.boss.w * 1.3;
+                        const oy = Math.sin(a) * this.boss.w * 1.3;
+                        this.ctx.fillStyle = '#fff';
+                        this.ctx.beginPath(); this.ctx.arc(ox, oy, 6, 0, Math.PI * 2); this.ctx.fill();
+                    }
+                    this.ctx.restore();
+
+                    // Central Eye of God
+                    this.ctx.fillStyle = '#fff';
+                    this.ctx.beginPath(); this.ctx.arc(0, 0, 15, 0, Math.PI * 2); this.ctx.fill();
+                    const ePulse = 1 + Math.sin(this.boss.timer * 0.2) * 0.2;
+                    this.ctx.fillStyle = '#ff4400';
+                    this.ctx.beginPath(); this.ctx.arc(0, 0, 8 * ePulse, 0, Math.PI * 2); this.ctx.fill();
+
+                    if (this.boss.shield) {
+                        this.ctx.strokeStyle = '#ffd700'; this.ctx.lineWidth = 5;
+                        this.ctx.beginPath(); this.ctx.arc(0, 0, this.boss.w * 1.8, 0, Math.PI * 2); this.ctx.stroke();
+                    }
+                }
+
+                this.ctx.restore();
+
+                // PLAYER
+                let drawPlayer = true;
+                if (this.player.hitAnim > 0) {
+                    this.ctx.fillStyle = '#ffffff';
+                    const scale = 1 + (this.player.hitAnim / 20);
+                    const dw = this.player.w * scale;
+                    const dh = this.player.h * scale;
+                    this.ctx.fillRect(this.player.x - (dw - this.player.w) / 2, this.player.y - (dh - this.player.h) / 2, dw, dh);
+                    drawPlayer = false;
+                } else if (this.player.iframes > 0 && this.player.iframes % 6 >= 3) {
+                    drawPlayer = false;
+                }
+
+                if (drawPlayer) {
+                    this.ctx.fillStyle = this.player.state === 'dash' ? '#00d4ff' : '#00ff9d';
+                    this.ctx.fillRect(this.player.x, this.player.y, this.player.w, this.player.h);
+
+                    // Eye/Direction Indicator
+                    const eyeX = this.player.x + this.player.w / 2 + this.player.lastDir.x * 6;
+                    const eyeY = this.player.y + this.player.h / 2 + this.player.lastDir.y * 6;
+
+
+
+                    this.ctx.fillStyle = '#003300';
+                    this.ctx.fillRect(eyeX - 4, eyeY - 4, 8, 8);
+                    this.ctx.fillStyle = '#fff';
+                    this.ctx.fillRect(eyeX - 2, eyeY - 2, 4, 4);
+
+                    if (this.player.attackBox.active) {
+                        this.ctx.lineWidth = this.player.attackBox.ulti ? 4 : 2;
+                        this.ctx.strokeStyle = this.player.attackBox.ulti ? '#ffd700' : '#fff';
+
+                        this.ctx.beginPath();
+                        const r = this.player.attackBox.ulti ? 100 : 50;
+                        this.ctx.arc(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, r, 0, Math.PI * 2);
+                        this.ctx.stroke();
+
+                        this.ctx.fillStyle = this.player.attackBox.ulti ? 'rgba(255, 215, 0, 0.3)' : 'rgba(255,255,255,0.2)';
+                        this.ctx.fill();
+                    }
+                    if (this.player.isHealing) {
+                        const progress = this.player.healTimer / 72;
+                        this.ctx.fillStyle = '#00ff9d'; this.ctx.fillRect(this.player.x, this.player.y - 10, this.player.w * progress, 4);
+                    }
+
+
+                }
+
+                this.ctx.fillStyle = '#ff0055';
+                if (this.boss.phase === 2 && this.level === 2) this.ctx.fillStyle = '#ffffff';
+
+                this.projectiles.forEach(p => { this.ctx.beginPath(); this.ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); this.ctx.fill(); });
+
+                // PLAYER PROJECTILES
+                this.playerProjectiles.forEach(p => {
+                    this.ctx.fillStyle = p.color;
+                    this.ctx.beginPath(); this.ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); this.ctx.fill();
+                    // Trail effect
+                    this.ctx.globalAlpha = 0.3;
+                    this.ctx.beginPath(); this.ctx.arc(p.x - p.vx * 0.5, p.y - p.vy * 0.5, p.r * 0.8, 0, Math.PI * 2); this.ctx.fill();
+                    this.ctx.globalAlpha = 1;
+                });
+
+                this.particles.forEach(p => p.draw(this.ctx));
+
+                // Draw mouse crosshair
+                this.ctx.strokeStyle = '#00ff9d';
+                this.ctx.lineWidth = 2;
+                this.ctx.globalAlpha = 0.7;
+                // Crosshair lines
+                this.ctx.beginPath();
+                this.ctx.moveTo(this.mouseX - 10, this.mouseY);
+                this.ctx.lineTo(this.mouseX - 3, this.mouseY);
+                this.ctx.moveTo(this.mouseX + 3, this.mouseY);
+                this.ctx.lineTo(this.mouseX + 10, this.mouseY);
+                this.ctx.moveTo(this.mouseX, this.mouseY - 10);
+                this.ctx.lineTo(this.mouseX, this.mouseY - 3);
+                this.ctx.moveTo(this.mouseX, this.mouseY + 3);
+                this.ctx.lineTo(this.mouseX, this.mouseY + 10);
+                this.ctx.stroke();
+                // Center dot
+                this.ctx.fillStyle = '#00ff9d';
+                this.ctx.beginPath();
+                this.ctx.arc(this.mouseX, this.mouseY, 2, 0, Math.PI * 2);
+                this.ctx.fill();
+                this.ctx.globalAlpha = 1;
+
+                this.ctx.restore();
+            },
+
+            unlockAllCheat() {
+                this.unlocked = 3;
+                localStorage.setItem('neoSoulsProgress', 3);
+                this.updateMenu();
+                alert("¡Todos los jefes han sido desbloqueados! (Vuelve al menú)");
+                Menus.closeControls();
+                this.quit(); // Return to menu to see changes
+            }
+        };
+
+        Game.load();
+
+        window.addEventListener('keydown', e => {
+            if (e.repeat) return;
+            for (let action in BINDINGS) { if (e.key === BINDINGS[action]) Game.input[e.key] = true; }
+            if (e.key === 'p' || e.key === 'P') Game.togglePause();
+        });
+        window.addEventListener('keyup', e => {
+            for (let action in BINDINGS) { if (e.key === BINDINGS[action]) Game.input[e.key] = false; }
+        });
+
+        // Mouse click for attack
+        window.addEventListener('mousedown', e => {
+            if (e.button === 0) { // Left click
+                Game.input['MouseLeft'] = true;
+                Game.input[BINDINGS.attack] = true; // Also set the binding key
+            }
+        });
+        window.addEventListener('mouseup', e => {
+            if (e.button === 0) {
+                Game.input['MouseLeft'] = false;
+                Game.input[BINDINGS.attack] = false;
+            }
+        });
+        // Prevent context menu on right click
+        window.addEventListener('contextmenu', e => e.preventDefault());
+
+    </script>
+</body>
+
+</html>
